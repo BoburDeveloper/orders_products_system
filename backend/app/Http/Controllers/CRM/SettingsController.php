@@ -38,9 +38,21 @@ class SettingsController extends Controller
         $data = $model->create($request_data);
 
         //File upload
-        if ($request->hasFile('avatar') || $request->hasFile('image')) {
-            $fileKey = array_key_first($request->file());
-            $fileUploadService->uploadImage($request->file($fileKey), $table, $model->id, ['type'=>$fileKey]);
+        if ($request->file()) {
+            // Barcha kelgan fayllarni (kalitlari bilan) aylanib chiqamiz
+            foreach ($request->file() as $fileKey => $fileData) {
+
+                // Fayl bitta bo'lsa uni massivga o'raymiz, ko'p bo'lsa o'z holicha qoldiramiz
+                // Bu single va multiple farqini yo'qotib, universal loop qilish imkonini beradi
+                $files = is_array($fileData) ? $fileData : [$fileData];
+
+                // Endi bemalol aylanib chiqib, bazaga saqlayveramiz
+                foreach ($files as $file) {
+                    if ($file->isValid()) {
+                        $fileUploadService->uploadImage($file, $table, $data->id, ['type' => $fileKey]);
+                    }
+                }
+            }
         }
 
         return response()->json([
@@ -81,11 +93,24 @@ class SettingsController extends Controller
             $request_data['password'] = Hash::make($request->input('password'));
         }
         $data = $model->update($request_data);
+        $data = $model;
 
         //File upload
-        if ($request->hasFile('avatar') || $request->hasFile('image')) {
-            $fileKey = array_key_first($request->file());
-            $fileUploadService->uploadImage($request->file($fileKey), $table, $model->id, ['type'=>$fileKey]);
+        if ($request->file()) {
+            // Barcha kelgan fayllarni (kalitlari bilan) aylanib chiqamiz
+            foreach ($request->file() as $fileKey => $fileData) {
+
+                // Fayl bitta bo'lsa uni massivga o'raymiz, ko'p bo'lsa o'z holicha qoldiramiz
+                // Bu single va multiple farqini yo'qotib, universal loop qilish imkonini beradi
+                $files = is_array($fileData) ? $fileData : [$fileData];
+
+                // Endi bemalol aylanib chiqib, bazaga saqlayveramiz
+                foreach ($files as $file) {
+                    if ($file->isValid()) {
+                        $fileUploadService->uploadImage($file, $table, $data->id, ['type' => $fileKey]);
+                    }
+                }
+            }
         }
 
         return response()->json([

@@ -5,12 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c96442d4-97c0-47b1-8ec6-e415b1d6b521" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/php-config.ini" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/f089959c-fdea-41ba-9103-e621d18ad52c.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" afterDir="false" />
     </list>
@@ -84,7 +80,7 @@
       <workItem from="1788745870284" duration="137000" />
       <workItem from="1788746008166" duration="7890000" />
       <workItem from="1789103042506" duration="10028000" />
-      <workItem from="1789392580066" duration="194725000" />
+      <workItem from="1789392580066" duration="198175000" />
     </task>
     <servers />
   </component>
