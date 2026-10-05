@@ -28,6 +28,7 @@ services:
         restart: unless-stopped
         volumes:
             - ./backend:/var/www/backend
+            - ./php-config.ini:/usr/local/etc/php/conf.d/php-config.ini
 
     # 4. NGINX
     nginx:

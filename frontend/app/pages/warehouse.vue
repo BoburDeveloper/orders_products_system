@@ -88,6 +88,28 @@
               </div>
             </div>
 
+            <!-- Kategoriya va Firma Selectlari (YANGI QO'SHILDI) -->
+            <div>
+              <label class="block text-[13px] font-medium text-gray-900 mb-2">Kategoriya / Категория</label>
+              <div class="relative">
+                <select v-model="editForm.category_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
+                  <option :value="null">Kategoriyani tanlang...</option>
+                  <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name_uz || cat.name_ru }}</option>
+                </select>
+                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[13px] font-medium text-gray-900 mb-2">Firma / Фирма</label>
+              <div class="relative">
+                <select v-model="editForm.firm_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
+                  <option :value="null">Firmani tanlang...</option>
+                  <option v-for="firm in firms" :key="firm.id" :value="firm.id">{{ firm.name }}</option>
+                </select>
+                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+            </div>
+
             <!-- Soni (Quantity/Sort) -->
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Mahsulot soni</label>
@@ -151,7 +173,6 @@
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Chegirma / Скидка</label>
               <div class="relative">
-                <!-- Figma dizaynidagi kabi ko'k borderli input -->
                 <input v-model="editForm.type_discount_id" class="w-full px-4 py-3 border-2 border-[#199CFF] rounded-lg text-[15px] focus:outline-none focus:border-[#199CFF] pr-20 bg-white text-gray-900 shadow-[0_0_0_1px_rgba(25,156,255,0.2)]" />
                 <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-medium text-gray-400 cursor-pointer hover:text-gray-600">Изменить</span>
               </div>
@@ -175,9 +196,18 @@
         </div>
 
         <!-- Modal Footer -->
+        <!-- Modal Footer -->
         <div class="p-5 border-t border-gray-200 flex justify-end gap-3 bg-white rounded-b-xl">
-          <button @click="closeProductModal" class="px-6 py-2.5 rounded-md text-[14px] font-medium text-gray-700 hover:bg-gray-100 transition-colors">Бекор қилиш</button>
-          <button @click="submitProductForm" class="px-6 py-2.5 rounded-md text-[14px] font-medium text-white bg-[#1A3458] hover:bg-[#2a4165] transition-colors shadow-sm">
+          <button type="button" @click="closeProductModal" class="px-6 py-2.5 rounded-md text-[14px] font-medium text-gray-700 hover:bg-gray-100 transition-colors">Бекор қилиш</button>
+
+          <button
+              type="button"
+              @click="submitProductForm"
+              :disabled="isLoading"
+              class="px-6 py-2.5 rounded-md text-[14px] font-medium text-white bg-[#1A3458] hover:bg-[#2a4165] transition-colors shadow-sm disabled:opacity-70 flex items-center gap-2"
+          >
+            <!-- Yuklanish spinneri -->
+            <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
             {{ editingProductId ? 'Янгилаш' : 'Сақлаш' }}
           </button>
         </div>
@@ -223,7 +253,7 @@
             </button>
           </div>
 
-          <!-- UDALIT MODAL (Asl holicha qoldi) -->
+          <!-- UDALIT MODAL -->
           <div
               v-if="deletingProductId === product.id"
               class="absolute top-[105%] left-0 w-full bg-white rounded-xl shadow-xl border border-gray-200 p-4 z-50 cursor-default"
@@ -268,7 +298,10 @@ const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const { priceFrom, priceTo, categories } = useWarehouse()
 
-// ================= DELETE LOGIC (Tegilmadi) =================
+const isLoading = ref(false)
+const csrfToken = useCookie('XSRF-TOKEN').value
+
+// ================= DELETE LOGIC =================
 const deletingProductId = ref(null)
 const isHardDelete = ref(false)
 
@@ -276,12 +309,31 @@ const initiateDelete = (id) => {
   isHardDelete.value = false
   deletingProductId.value = id
 }
+
 const cancelDelete = () => { deletingProductId.value = null }
+
 const confirmDelete = async (id) => {
-  const actionText = isHardDelete.value ? 'butunlay o\'chirildi' : 'deaktivate qilindi'
-  showToast(`Mahsulot (ID: ${id}) ${actionText}`, 3000, 'orange')
-  products.value = products.value.filter(p => p.id !== id)
-  cancelDelete()
+  try {
+    const url = isHardDelete.value
+        ? `${baseUrl}/api/settings/delete/products/${id}`
+        : `${baseUrl}/api/settings/deactivate/products/${id}`
+
+    const method = isHardDelete.value ? 'DELETE' : 'PATCH'
+
+    await $fetch(url, {
+      method,
+      credentials: 'include',
+      headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
+    })
+
+    const actionText = isHardDelete.value ? 'butunlay o\'chirildi' : 'deaktiv qilindi'
+    showToast(`Mahsulot ${actionText}`, 3000, 'green')
+
+    cancelDelete()
+    await refresh()
+  } catch (error) {
+    showToast("O'chirishda xatolik yuz berdi", 3000, 'orange')
+  }
 }
 
 // ================= FETCH LOGIC =================
@@ -294,19 +346,21 @@ const { data: products, pending, refresh } = await useFetch(`${baseUrl}/api/sett
   transform: (response) => response.data,
 })
 
-// ================= MODAL VA FORMA HOLATLARI =================
-const isProductModalOpen = ref(false) // Modal ochiq yoki yopiqligi
-const editingProductId = ref(null) // Agar null bo'lsa -> Create, ID bo'lsa -> Edit
+const firms = ref([])
 
-// Formaning bo'sh (boshlang'ich) holati
+// ================= MODAL VA FORMA HOLATLARI =================
+const isProductModalOpen = ref(false)
+const editingProductId = ref(null)
+
 const defaultFormState = {
   name_uz: '', name_ru: '',
   sort: 100,
   description_uz: '', description_ru: '',
-  uid: '', model_name_uz: '',
-  price: '', type_discount_id: '',
-  is_new: true, is_special: false,
-  image: ''
+  uid: '', model_name_uz: '', model_name_ru: '',
+  price: '', type_discount_id: null,
+  is_new: 1, is_special: 0,
+  status: 1, type_currency_id: null, firm_id: null,
+  category_id: null, type_product_id: null, type_delivery_id: null, type_payment_id: null
 }
 
 const editForm = ref({ ...defaultFormState })
@@ -314,7 +368,6 @@ const fileInput = ref(null)
 const imagePreviews = ref([])
 const selectedFiles = ref([])
 
-// Fayl tanlanganda
 const handleFileSelect = (e) => {
   const files = Array.from(e.target.files)
   files.forEach(file => {
@@ -324,26 +377,22 @@ const handleFileSelect = (e) => {
   e.target.value = ''
 }
 
-// Rasmni o'chirish
 const removeImage = (index) => {
   imagePreviews.value.splice(index, 1)
   selectedFiles.value.splice(index, 1)
 }
 
-// 1. Yangi mahsulot qo'shish modalini ochish
 const openAddProductModal = () => {
-  editingProductId.value = null // ID ni null qilamiz (Create rejimi)
-  editForm.value = { ...defaultFormState } // Formani tozalaymiz
-  imagePreviews.value = [] // Rasmlarni tozalaymiz
+  editingProductId.value = null
+  editForm.value = { ...defaultFormState }
+  imagePreviews.value = []
   selectedFiles.value = []
-  isProductModalOpen.value = true // Modalni ochamiz
+  isProductModalOpen.value = true
 }
 
-// 2. Tahrirlash modalini ochish
 const editProduct = (id) => {
   const p = products.value?.find(prod => prod.id === id)
   if (p) {
-    // Formaga bazadan kelgan ma'lumotlarni yozamiz
     editForm.value = {
       name_uz: p.name_uz || '',
       name_ru: p.name_ru || '',
@@ -352,42 +401,87 @@ const editProduct = (id) => {
       description_ru: p.description_ru || '',
       uid: p.uid || '',
       model_name_uz: p.model_name_uz || '',
+      model_name_ru: p.model_name_ru || '',
       price: p.price || '',
-      type_discount_id: p.type_discount_id || '',
-      is_new: true,
-      is_special: false,
-      image: p.image || ''
+      type_discount_id: p.type_discount_id || null,
+      is_new: p.is_new !== undefined ? p.is_new : 1,
+      is_special: p.is_special !== undefined ? p.is_special : 0,
+      status: p.status !== undefined ? p.status : 1,
+      type_currency_id: p.type_currency_id || null,
+      firm_id: p.firm_id || null,
+      category_id: p.category_id || null,
+      type_product_id: p.type_product_id || null,
+      type_delivery_id: p.type_delivery_id || null,
+      type_payment_id: p.type_payment_id || null
     }
 
-    // Eski rasmlarni yuklaymiz
     imagePreviews.value = []
     selectedFiles.value = []
     if (p.image) {
       imagePreviews.value.push(p.image)
     }
 
-    editingProductId.value = id // ID ni biriktiramiz (Edit rejimi)
-    isProductModalOpen.value = true // Modalni ochamiz
+    editingProductId.value = id
+    isProductModalOpen.value = true
   }
 }
 
-// 3. Modalni yopish
 const closeProductModal = () => {
   isProductModalOpen.value = false
   editingProductId.value = null
 }
 
-// 4. Formani saqlash (Backendga jo'natish)
 const submitProductForm = async () => {
-  if (editingProductId.value) {
-    // EDIT logikasi (PATCH/PUT so'rovi shu yerda bo'ladi)
-    showToast("Mahsulot muvaffaqiyatli yangilandi!", 3000, 'green')
-  } else {
-    // CREATE logikasi (POST so'rovi shu yerda bo'ladi)
-    showToast("Yangi mahsulot muvaffaqiyatli qo'shildi!", 3000, 'green')
-  }
+  isLoading.value = true
+  try {
+    const url = editingProductId.value
+        ? `${baseUrl}/api/settings/update/products/${editingProductId.value}`
+        : `${baseUrl}/api/settings/create/products`
 
-  closeProductModal()
-  await refresh() // Ro'yxatni yangilaymiz
+    const payload = new FormData()
+
+    Object.keys(editForm.value).forEach(key => {
+      // boolean qitmatlarni API uchun 1 yoki 0 ga o'girma
+      let val = editForm.value[key]
+      if (typeof val === 'boolean') val = val ? 1 : 0
+
+      if (val !== null && val !== '') {
+        payload.append(key, val)
+      }
+    })
+
+    // Rasmlarni FormData'ga array formatida ('images[]') biriktirish
+    selectedFiles.value.forEach((file, index) => {
+      payload.append(`images[${index}]`, file)
+    })
+
+    if (editingProductId.value) {
+      payload.append('_method', 'PATCH')
+    }
+
+    await $fetch(url, {
+      method: 'POST',
+      body: payload,
+      credentials: 'include',
+      headers: {
+        'Accept': 'application/json',
+        'X-XSRF-TOKEN': csrfToken
+      }
+    })
+
+    showToast(editingProductId.value ? "Mahsulot muvaffaqiyatli yangilandi!" : "Yangi mahsulot muvaffaqiyatli qo'shildi!", 3000, 'green')
+    closeProductModal()
+    await refresh()
+  } catch (error) {
+    const status = error.response?.status || error.statusCode
+    if (status === 422 && error.data?.errors) {
+      const firstKey = Object.keys(error.data.errors)[0]
+      showToast(`Xatolik: ${error.data.errors[firstKey][0]}`, 4000, 'orange')
+    } else {
+      showToast("Saqlashda xatolik yuz berdi", 4000, 'orange')
+    }
+  } finally {
+    isLoading.value = false
+  }
 }
 </script>
