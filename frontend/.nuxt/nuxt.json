@@ -1,0 +1,9 @@
+{
+  "_hash": "EcEvZNSDZE5mGa_t0vZu4jxRmrjYntHG77IF61bhxO0",
+  "project": {
+    "rootDir": "/var/www/frontend"
+  },
+  "versions": {
+    "nuxt": "4.5.2"
+  }
+}

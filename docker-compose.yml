@@ -1,0 +1,44 @@
+services:
+    # 1. FRONTEND: Hech qanday Dockerfile kerak emas, to'g'ridan-to'g'ri ishlaydi
+    # 1. FRONTEND
+    frontend:
+        image: node:20-alpine
+        container_name: nuxt_frontend
+        restart: unless-stopped
+        working_dir: /var/www/frontend
+        environment:
+            - HOST=0.0.0.0
+            - NUXT_HOST=0.0.0.0      # Qo'shimcha xavfsizlik uchun
+            - NITRO_HOST=0.0.0.0     # Nuxt 3 (Nitro) 0.0.0.0 ga ulanishi uchun shart
+            - PORT=3000
+        volumes:
+            - ./frontend:/var/www/frontend
+            - /var/www/frontend/node_modules
+        # '--host' buyruqdan olib tashlandi, sababi environment'da berildi
+        command: sh -c "npm install && npm run dev"
+        ports:
+            - "3000:3000"
+
+    # 2. BACKEND: Root dagi bittagina Dockerfile'dan o'qib oladi
+    backend:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: laravel_backend
+        restart: unless-stopped
+        volumes:
+            - ./backend:/var/www/backend
+
+    # 4. NGINX
+    nginx:
+        image: nginx:alpine
+        container_name: main_nginx
+        restart: unless-stopped
+        ports:
+            - "80:80"
+        volumes:
+            - ./backend:/var/www/backend
+            - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - frontend
+            - backend

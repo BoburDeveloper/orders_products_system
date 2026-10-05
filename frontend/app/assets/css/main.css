@@ -1,0 +1,28 @@
+
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+    font-family: 'Neometric';
+    src: url('../fonts/neometric/Neometric-Regular.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Neometric';
+    src: url('../fonts/gotham/gotham_book.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* Skroll chizig'ini yashirish (lekin ishlashda davom etadi) */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;  /* IE va Edge uchun */
+    scrollbar-width: none;     /* Firefox uchun */
+}

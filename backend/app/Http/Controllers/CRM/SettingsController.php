@@ -1,0 +1,320 @@
+<?php
+namespace App\Http\Controllers\CRM;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\DBHelperService;
+use App\Services\FileUploadService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use PDO;
+use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\File as FileModel;
+
+class SettingsController extends Controller
+{
+
+    public function create(Request $request, DBHelperService $DBHelperService, FileUploadService $fileUploadService, $table) {
+
+        $singular = Str::singular($table);
+        $modelName = Str::studly($singular);
+        $modelClass = 'App\Models\\'.$modelName;
+        if(class_exists($modelClass)) {
+            $model = new $modelClass;
+        } else {
+            abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+
+        $columns = $DBHelperService->table_columns($table);
+        $request['platform_id'] = $DBHelperService->detect_platform_id();
+        $request->validate($DBHelperService->validation_rules($table));
+
+        $request_data = $this->set_default_value('status', $request->all(), 1);
+        $request_data = $this->set_default_value('sort', $request->all(), 0);
+
+        $data = $model->create($request_data);
+
+        //File upload
+        if ($request->hasFile('avatar') || $request->hasFile('image')) {
+            $fileKey = array_key_first($request->file());
+            $fileUploadService->uploadImage($request->file($fileKey), $table, $model->id, ['type'=>$fileKey]);
+        }
+
+        return response()->json([
+           'code'=>SUCCESS_CREATE_CODE,
+           'message'=>'Successfully inserted!',
+           'data'=>$data,
+        ],SUCCESS_CREATE_CODE);
+    }
+
+    public function update(Request $request, DBHelperService $DBHelperService, FileUploadService $fileUploadService, $table, $id) {
+        $singular = Str::singular($table);
+        $modelName = Str::studly($singular);
+        $modelClass = 'App\Models\\'.$modelName;
+        if(class_exists($modelClass)) {
+            $model = $modelClass::find($id);
+            if(empty($model)) {
+                abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha ma\'lumot topilmadi.');
+            }
+        } else {
+            abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+
+        $columns = $DBHelperService->table_columns($table);
+        if($request->user() and empty($id)) {
+            $user = $request->user();
+        } elseif ($table==USERS and isset($id)) {
+            $user = $model;
+        }
+        $params = [];
+        if(isset($user)) {
+            $params = ['user'=>$user];
+        }
+        $request->validate($DBHelperService->validation_rules($table, $params));
+
+        $request_data = $this->set_default_value('status', $request->all(), 1);
+        $request_data = $this->set_default_value('sort', $request->all(), 0);
+        if($request->filled('password')) {
+            $request_data['password'] = Hash::make($request->input('password'));
+        }
+        $data = $model->update($request_data);
+
+        //File upload
+        if ($request->hasFile('avatar') || $request->hasFile('image')) {
+            $fileKey = array_key_first($request->file());
+            $fileUploadService->uploadImage($request->file($fileKey), $table, $model->id, ['type'=>$fileKey]);
+        }
+
+        return response()->json([
+            'code'=>SUCCESS_UPDATE_CODE,
+            'message'=>'Successfully updated! - id:'.$id,
+            'data'=>$data,
+        ],SUCCESS_UPDATE_CODE);
+    }
+
+    public function delete(Request $request, DBHelperService $DBHelperService, $table, $id) {
+
+        $singular = Str::singular($table);
+        $modelName = Str::studly($singular);
+        $modelClass = 'App\Models\\'.$modelName;
+        if(class_exists($modelClass)) {
+            $model = $modelClass::find($id);
+            if(empty($model)) {
+                abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha ma\'lumot topilmadi.');
+            }
+        } else {
+            abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+        $files = FileModel::where(['table_id'=>$id, 'table_name'=>$table])->get();
+
+        $this->removePhysicalFiles($files);
+
+        $data = $model->delete();
+
+        return response()->json([
+            'code'=>SUCCESS_DELETE_CODE,
+            'message'=>'Successfully deleted! - id:'.$id,
+            'data'=>$data,
+        ],SUCCESS_DELETE_CODE);
+    }
+
+    public function deactivate(Request $request, DBHelperService $DBHelperService, $table, $id) {
+
+        $singular = Str::singular($table);
+        $modelName = Str::studly($singular);
+        $modelClass = 'App\Models\\'.$modelName;
+        if(class_exists($modelClass)) {
+            $model = $modelClass::find($id);
+            if(empty($model)) {
+                abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha ma\'lumot topilmadi.');
+            }
+        } else {
+            abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+
+        $model->status = 0;
+        $data = $model->save();
+
+        return response()->json([
+            'code'=>SUCCESS_DELETE_CODE,
+            'message'=>'Successfully deactivated! - id:'.$id,
+            'data'=>$data,
+        ],SUCCESS_DELETE_CODE);
+    }
+
+    public function list(Request $request, DBHelperService $DBHelperService, $table, $page_num=1) {
+        $condition = [
+            ['status', '>', 0]
+        ];
+        $sort_column = 'ID';
+        $sort_type = 'DESC';
+        $rbindings = [
+          'sql_columns'=>'',
+          'bindings'=>[],
+        ];
+        if($request->input('condition')) {
+            $condition = $request->input('condition');
+            $request->validate($DBHelperService->validation_rules($table, ['read'=>true]));
+            $rbindings = $DBHelperService->request_to_binding($condition);
+        }
+        if($request->input('sort_column')) {
+            $sort_column = $request->input('sort_column');
+        }
+        if($request->input('sort_type')) {
+            $sort_type = $request->input('sort_type');
+        }
+
+        $limit = MIN_LIMIT;
+        $offset = ($page_num-1) * $limit;
+
+        $columns = $DBHelperService->table_columns($table, true);
+
+        $pdo = DB::getPdo();
+
+        $sql_count = "SELECT COUNT(id) AS total_count
+                        FROM (
+                            SELECT id
+                            FROM ".env('DB_PREFIX').$table."
+                            WHERE status > 0
+                            LIMIT ".TOTAL_COUNT_NUM."
+                        ) sub;";
+        $stmt = $pdo->prepare($sql_count);
+        $stmt->execute();
+        $num_result = $stmt->fetch();
+
+        $sql = "select ".$columns." from ".env('DB_PREFIX').$table." where 1=1 ".$rbindings['sql_columns']. " order by ".$sort_column. " ".$sort_type. " LIMIT ? OFFSET ?";
+        array_push($rbindings['bindings'], $limit, $offset);
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->execute($rbindings['bindings']);
+        $result = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $paginator = new LengthAwarePaginator(
+                $result,
+                $num_result['total_count'],
+                $limit,
+                $page_num,
+                [
+                    'path'=>$request->url(),
+                    'query'=>$request->query(),
+                ]
+
+            );
+
+        return response()->json([
+           'code'=>SUCCESS_SELECT_CODE,
+           'message'=>'Successfully received list!',
+           'data'=>$paginator->items(),
+        ],SUCCESS_SELECT_CODE);
+
+    }
+
+    public function view(Request $request, DBHelperService $DBHelperService, $table, $id) {
+        $singular = Str::singular($table);
+        $modelName = Str::studly($singular);
+        $modelClass = 'App\Models\\'.$modelName;
+
+        if(class_exists($modelClass)) {
+            $query = $modelClass::query();
+
+            if(method_exists($modelClass, 'file')) {
+                $query->with('file');
+            }
+
+            $model = $query->find($id);
+
+            if(empty($model)) {
+                abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha ma\'lumot topilmadi.');
+            }
+        } else {
+            abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+
+
+        $data = $model;
+
+        return response()->json([
+            'code'=>SUCCESS_SELECT_CODE,
+            'message'=>'The requested information was found!',
+            'data'=>$data,
+        ],SUCCESS_SELECT_CODE);
+    }
+
+    public function deleteFile(Request $request, $id) {
+        $condition = $request->input('condition', null); // type => avatar kabi parametrlar uchun
+
+        if (!$id) {
+            abort(400, 'table_name va table_id parametrlar majburiy.');
+        }
+
+        $where = ['id'=>$id];
+        if(isset($condition)) {
+            $where = array_merge($where, $condition);
+        }
+        $files = FileModel::where($where)->get();
+
+        if ($files->isEmpty()) {
+            abort(NOT_FOUND_CODE, 'O\'chirish uchun fayl topilmadi.');
+        }
+
+        // Yordamchi metodga uzatamiz
+        $this->removePhysicalFiles($files);
+
+        return response()->json([
+            'code' => SUCCESS_DELETE_CODE,
+            'message' => 'Fayl muvaffaqiyatli o\'chirildi!',
+        ], SUCCESS_DELETE_CODE);
+    }
+
+    private function removePhysicalFiles($files) {
+        foreach ($files as $file) {
+            // basename() - agar bazada link "/storage/images/lg/avatar.png" bo'lsa, faqat "avatar.png" ni ajratib oladi
+            $filename = basename($file->link);
+
+            if (Storage::disk('public')->exists('images/lg/' . $filename)) {
+                Storage::disk('public')->delete('images/lg/' . $filename);
+            }
+            if (Storage::disk('public')->exists('images/sm/' . $filename)) {
+                Storage::disk('public')->delete('images/sm/' . $filename);
+            }
+
+            $file->delete();
+        }
+    }
+
+    public function multiple_rows(Request $request, $action, $table, $id=null) {
+        $rows = [];
+        foreach($request->all() as $key1 => $value1) {
+            if(is_array($value1)) {
+                $rows = $request->all()[$key1];
+            }
+        }
+        $result = [];
+        foreach ($rows as $key2 => $value2) {
+            $rowId = $value2['id'];
+            $rowRequest = clone $request;
+            $rowRequest->merge($value2);
+            if ($request->method()=='POST' and $action=='create') {
+                $result[$action] =  $this->create($rowRequest, app(DBHelperService::class), app(FileUploadService::class), $table);
+            } elseif($request->method()=='PATCH' and $action=='update') {
+                $result[$action] =  $this->update($rowRequest, app(DBHelperService::class), app(FileUploadService::class), $table, $rowId);
+            } elseif ($request->method()=='PATCH' and $action=='deactivate') {
+                $result[$action] =  $this->deactivate($rowRequest, app(DBHelperService::class), $table, $rowId);
+            } elseif ($request->method()=='DELETE' and $action=='delete') {
+                $result[$action] =  $this->delete($rowRequest, app(DBHelperService::class), $table, $rowId);
+            }
+        }
+
+        if(isset($result[$action])) {
+            return response()->json([
+                'code'=>SUCCESS_UPDATE_CODE,
+                'message'=>'Successfully '.$action.'d all rows!',
+            ], SUCCESS_UPDATE_CODE);
+        }
+
+    }
+
+}
