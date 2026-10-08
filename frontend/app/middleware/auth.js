@@ -1,3 +1,5 @@
+
+
 export default defineNuxtRouteMiddleware(async (to, from) => {
     if (import.meta.server) {
         return
@@ -14,7 +16,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
             method: 'GET',
             credentials: 'include',
             headers: {
-                'Accept': 'application/json'
+                'Accept': 'application/json',
             }
         })
     } catch (error) {

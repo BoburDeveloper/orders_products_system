@@ -197,13 +197,13 @@
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Tavsifi / Описание (UZ)</label>
               <div class="relative">
-                <input v-model="editForm.description_uz" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
+                <textarea v-model="editForm.description_uz" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" ></textarea>
               </div>
             </div>
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Tavsifi / Описание (RU)</label>
               <div class="relative">
-                <input v-model="editForm.description_ru" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
+                <textarea v-model="editForm.description_ru" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" ></textarea>
               </div>
             </div>
 
@@ -403,9 +403,39 @@ const handleFileSelect = (e) => {
   e.target.value = ''
 }
 
-const removeImage = (index) => {
-  imagePreviews.value.splice(index, 1)
-  selectedFiles.value.splice(index, 1)
+const removeImage = async (index) => {
+  const imgObj = imagePreviews.value[index]
+
+  // 1. Agar bazadan kelgan rasm bo'lsa (obyekt va id bor bo'lsa)
+  if (typeof imgObj === 'object' && imgObj.id) {
+    if (confirm("Haqiqatan ham bu rasmni o'chirmoqchimisiz?")) {
+      try {
+        const response = await $fetch(`${baseUrl}/api/settings/delete-file/${imgObj.id}`, {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
+        })
+
+        // Backenddan kelgan success xabarni ko'rsatamiz
+        showToast(response?.message || "Rasm muvaffaqiyatli o'chirildi!", 3000, 'green')
+
+        // Muvaffaqiyatli o'chgach, uni ekrandagi ro'yxatdan ham olib tashlaymiz
+        imagePreviews.value.splice(index, 1)
+      } catch (error) {
+        showToast("Rasmni o'chirishda xatolik yuz berdi", 3000, 'orange')
+      }
+    }
+  }
+  // 2. Agar hali bazaga saqlanmagan, endi tanlangan rasm bo'lsa (string)
+  else {
+    // String bo'lgan rasmlar orasidan uning haqiqiy indeksini topib, FormData uchun saqlangan fayllardan o'chiramiz
+    const localIndex = imagePreviews.value.filter(img => typeof img === 'string').indexOf(imgObj)
+    if (localIndex !== -1) {
+      selectedFiles.value.splice(localIndex, 1)
+    }
+    // Ekrandan o'chiramiz
+    imagePreviews.value.splice(index, 1)
+  }
 }
 
 const openAddProductModal = () => {

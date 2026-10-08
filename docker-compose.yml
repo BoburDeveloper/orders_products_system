@@ -17,7 +17,7 @@ services:
         # '--host' buyruqdan olib tashlandi, sababi environment'da berildi
         command: sh -c "npm install && npm run dev"
         ports:
-            - "3000:3000"
+            - "0.0.0.0:3000:3000"  # Mana bu yerga 0.0.0.0 ni qo'shamiz
 
     # 2. BACKEND: Root dagi bittagina Dockerfile'dan o'qib oladi
     backend:
@@ -36,7 +36,7 @@ services:
         container_name: main_nginx
         restart: unless-stopped
         ports:
-            - "80:80"
+            - "0.0.0.0:80:80"      # Bu yerga ham 0.0.0.0 qo'shamiz
         volumes:
             - ./backend:/var/www/backend
             - ./nginx/default.conf:/etc/nginx/conf.d/default.conf

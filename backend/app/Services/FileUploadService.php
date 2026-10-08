@@ -24,19 +24,22 @@ class FileUploadService{
         if(isset($params['type'])) {
             $type = $params['type'];
         }
-        // 2. Eski fayllarni tozalash
-        $oldFiles = FileModel::where('table_name', $tableName)
-            ->where('table_id', $recordId)
-            ->get();
 
-        foreach ($oldFiles as $oldFile) {
-            if (Storage::disk('public')->exists('images/lg/' . $oldFile->link)) {
-                Storage::disk('public')->delete('images/lg/' . $oldFile->link);
+        if(in_array($type, ['avatar', 'image'])) {
+            // 2. Eski fayllarni tozalash
+            $oldFiles = FileModel::where('table_name', $tableName)
+                ->where('table_id', $recordId)
+                ->get();
+
+            foreach ($oldFiles as $oldFile) {
+                if (Storage::disk('public')->exists('images/lg/' . $oldFile->link)) {
+                    Storage::disk('public')->delete('images/lg/' . $oldFile->link);
+                }
+                if (Storage::disk('public')->exists('images/sm/' . $oldFile->link)) {
+                    Storage::disk('public')->delete('images/sm/' . $oldFile->link);
+                }
+                $oldFile->delete();
             }
-            if (Storage::disk('public')->exists('images/sm/' . $oldFile->link)) {
-                Storage::disk('public')->delete('images/sm/' . $oldFile->link);
-            }
-            $oldFile->delete();
         }
 
         // 3. Papkalarni tekshirish

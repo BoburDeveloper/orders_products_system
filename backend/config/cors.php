@@ -5,7 +5,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:3000', 'http://localhost'], // 3000-port aniq ko'rsatilishi shart!
+    'allowed_origins' => ['http://localhost:3000', 'http://localhost', 'http://127.0.0.1:8000'], // 3000-port aniq ko'rsatilishi shart!
 
     'allowed_origins_patterns' => [],
 
