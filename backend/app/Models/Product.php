@@ -48,10 +48,16 @@ class Product extends Model
         return $this->belongsTo(Discount::class, 'type_discount_id');
     }
     public function type_delivery() {
-        return $this->belongsTo(Discount::class, 'type_delivery_id');
+        return $this->belongsTo(TypesDelivery::class, 'type_delivery_id');
     }
     public function type_payment() {
-        return $this->belongsTo(Discount::class, 'type_payment_id');
+        return $this->belongsTo(TypesPayment::class, 'type_payment_id');
+    }
+
+    public function mainImage() {
+        return $this->hasOne(File::class, 'table_id', 'id')
+            ->where(['table_name'=>PRODUCTS])
+            ->oldest('id');
     }
 
 }

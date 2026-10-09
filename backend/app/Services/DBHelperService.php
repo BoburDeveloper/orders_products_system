@@ -6,8 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 class DBHelperService {
 
-    public function table_columns($table, $string=false) {
+    public function table_columns($table, $params=null) {
+        $string = $params['string'] ?? null;
+        $table_prefix = null;
+        if(isset($params['table_prefix'])) {
+            $table_prefix = $params['table_prefix'];
+        }
         $columns = Schema::getColumnListing($table);
+        foreach ($columns as $key => $value) {
+            $columns[$key] = $table_prefix.$value;
+        }
+        if(isset($params['join_columns'])) {
+            $columns = array_merge($columns, $params['join_columns']);
+            }
         if($string) {
             $columns = implode(',', $columns);
         }
@@ -111,11 +122,11 @@ class DBHelperService {
         return $validation;
     }
 
-    public function request_to_binding($params) {
+    public function request_to_binding($conditon, $params=null) {
         $sql_columns = '';
         $bindings = [];
-        foreach ($params as $key => $value) {
-            $sql_columns .= ' and '.$key.' = ?';
+        foreach ($conditon as $key => $value) {
+            $sql_columns .= ' and '.$params['table_prefix'].$key.' = ?';
             array_push($bindings, $value);
         }
         return [
@@ -126,6 +137,43 @@ class DBHelperService {
 
     public function detect_platform_id($params=null) {
         return 1;
+    }
+
+    public function table_prefix_ornot($table, $params=null) {
+        $table_prefix = null;
+        $join_prefix = null;
+        if(in_array($table, [PRODUCTS]) and isset($params['join_exist']) and $params['join_exist']) {
+            $table_prefix = 't.';
+            $join_prefix = 's.';
+        }
+        return [
+          'table_prefix'=>$table_prefix,
+          'join_prefix'=>$join_prefix,
+        ];
+    }
+
+    public function selct_join_not($params=null) {
+        extract($params);
+        if(!empty($tjoin)) {
+            if($num_tjoin==1) {
+                $join_table = $tjoin[0];
+            }
+            if($join_table=='files') {
+                $join_column = 'table_id';
+                $join_column_second = 'table_name';
+                $own_column = 'id';
+                $own_column_second = $table;
+            }
+            $table_alias = strtr($table_prefix, ['.'=>'']);
+            $join_alias = strtr($join_prefix, ['.'=>'']);
+            $sql = "select {$columns} from ".env('DB_PREFIX')."{$table} {$table_alias}
+                    left join {$join_table} {$join_alias} on {$join_prefix}{$join_column} = {$table_prefix}{$own_column} and {$join_prefix}{$join_column_second} = '{$own_column_second}'
+                    where 1=1 {$rbindings['sql_columns']} order by {$table_prefix}{$sort_column} {$sort_type} LIMIT ? OFFSET ?";
+        } else {
+            $sql = "select ".$columns." from ".env('DB_PREFIX').$table." where 1=1 ".$rbindings['sql_columns']. " order by ".$sort_column. " ".$sort_type. " LIMIT ? OFFSET ?";
+        }
+
+        return $sql;
     }
 
 }

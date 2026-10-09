@@ -5,21 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c96442d4-97c0-47b1-8ec6-e415b1d6b521" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/php-config.ini" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Services/FileUploadService.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Services/FileUploadService.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/config/cors.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/config/cors.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/public/index.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/public/index.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/791a8e3b-737c-4753-8b67-a28af42f8370.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nuxt.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nuxt.d.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nuxt.node.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nuxt.node.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/Models/Product.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Models/Product.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/app/Services/DBHelperService.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Services/DBHelperService.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/771.zip" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/app/middleware/auth.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/middleware/auth.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -93,7 +83,7 @@
       <workItem from="1788746008166" duration="7890000" />
       <workItem from="1789103042506" duration="10028000" />
       <workItem from="1789392580066" duration="204195000" />
-      <workItem from="1791287149364" duration="9718000" />
+      <workItem from="1791287149364" duration="23277000" />
     </task>
     <servers />
   </component>

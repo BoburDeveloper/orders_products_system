@@ -42,7 +42,7 @@
                 class="w-[100px] h-[100px] bg-white rounded-lg border border-gray-300 overflow-hidden flex-shrink-0 relative group"
             >
               <!-- imgObj obyekt bo'lsa (bazadan kelgan file_name) yoki string bo'lsa (yangi tanlangan rasm) -->
-              <img :src="typeof imgObj === 'string' ? imgObj : `${baseUrl}/storage/images/sm/${imgObj.link}`" class="w-full h-full object-cover" />
+              <img :src="typeof imgObj === 'string' ? imgObj : `${baseUrl}/${pathSm}/${imgObj.link}`" class="w-full h-full object-cover" />
 
               <button
                   type="button"
@@ -257,7 +257,7 @@
           ]"
         >
           <div class="w-full h-28 sm:h-36 bg-gray-100 rounded-md overflow-hidden mb-3 flex items-center justify-center">
-            <img :src="product.image || '/img/preloader01.png'" alt="Product" class="w-full h-full object-cover" />
+            <img :src="product.link ? `${baseUrl}/${pathSm}/${product.link}` : '/img/preloader01.png'" alt="Product" class="w-full h-full object-cover" />
           </div>
 
           <div>
@@ -309,6 +309,8 @@
 definePageMeta({ middleware: 'auth' })
 import { ref } from 'vue'
 
+let pathSm = 'storage/images/sm';
+
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const { priceFrom, priceTo } = useWarehouse() // categories olib tashlandi
@@ -327,7 +329,7 @@ const fetchConfig = {
 }
 
 // Barcha _id'lar uchun universal ro'yxatlar
-const { data: products, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/products/1?sort_column=id&sort_type=desc`, fetchConfig)
+const { data: products, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/products/1?sort_column=id&sort_type=desc&tjoin[0]=files`, fetchConfig)
 const { data: categories } = await useFetch(`${baseUrl}/api/settings/list/categories/1?sort_column=id&sort_type=desc`, fetchConfig)
 const { data: firms } = await useFetch(`${baseUrl}/api/settings/list/firms/1?sort_column=id&sort_type=desc`, fetchConfig)
 const { data: typeCurrencies } = await useFetch(`${baseUrl}/api/settings/list/currencies/1?sort_column=id&sort_type=desc`, fetchConfig)
@@ -386,7 +388,8 @@ const defaultFormState = {
   category_id: 1,
   type_product_id: 1,
   type_delivery_id: 1,
-  type_payment_id: 1
+  type_payment_id: 1,
+  link: ''
 }
 
 const editForm = ref({ ...defaultFormState })

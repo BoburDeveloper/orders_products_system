@@ -176,14 +176,27 @@ class SettingsController extends Controller
         ];
         $sort_column = 'ID';
         $sort_type = 'DESC';
+        $tjoin = [];
         $rbindings = [
           'sql_columns'=>'',
           'bindings'=>[],
         ];
+
+        if($request->input('tjoin')) {
+            $tjoin = $request->input('tjoin');
+        }
+        $num_tjoin = count($tjoin);
+        $table_prefix = null;
+        $join_prefix = null;
+        if($num_tjoin>0) {
+            $tprefixes = $DBHelperService->table_prefix_ornot($table, ['join_exist'=>true]);
+            $table_prefix = $tprefixes['table_prefix'];
+            $join_prefix = $tprefixes['join_prefix'];
+        }
         if($request->input('condition')) {
             $condition = $request->input('condition');
             $request->validate($DBHelperService->validation_rules($table, ['read'=>true]));
-            $rbindings = $DBHelperService->request_to_binding($condition);
+            $rbindings = $DBHelperService->request_to_binding($condition, ['table_prefix'=>$table_prefix]);
         }
         if($request->input('sort_column')) {
             $sort_column = $request->input('sort_column');
@@ -195,7 +208,14 @@ class SettingsController extends Controller
         $limit = MIN_LIMIT;
         $offset = ($page_num-1) * $limit;
 
-        $columns = $DBHelperService->table_columns($table, true);
+        $params_column = ['string'=>true, 'table_prefix'=>$table_prefix, 'join_prefix'=>$join_prefix];
+
+        if(isset($join_prefix)) {
+            $join_columns = [$join_prefix.'link'];
+            $params_column['join_columns'] = $join_columns;
+        }
+
+        $columns = $DBHelperService->table_columns($table, $params_column);
 
         $pdo = DB::getPdo();
 
@@ -210,7 +230,19 @@ class SettingsController extends Controller
         $stmt->execute();
         $num_result = $stmt->fetch();
 
-        $sql = "select ".$columns." from ".env('DB_PREFIX').$table." where 1=1 ".$rbindings['sql_columns']. " order by ".$sort_column. " ".$sort_type. " LIMIT ? OFFSET ?";
+        $params_sql = compact(
+            'table',
+            'tjoin',
+            'num_tjoin',
+            'columns',
+            'rbindings',
+            'sort_type',
+            'sort_column',
+        );
+        $params_sql = array_merge($params_sql, $params_column);
+
+        $sql = $DBHelperService->selct_join_not($params_sql);
+
         array_push($rbindings['bindings'], $limit, $offset);
         $stmt = $pdo->prepare($sql);
 
