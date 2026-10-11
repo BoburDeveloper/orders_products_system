@@ -368,7 +368,7 @@ const submitData = async () => {
       payload.append('_method', 'PATCH')
     }
 
-    await $fetch(url, {
+    const response = await $fetch(url, {
       method: 'POST',
       body: payload,
       credentials: 'include',
@@ -378,7 +378,8 @@ const submitData = async () => {
       }
     })
 
-    showToast(props.isCreate ? 'Категория успешно создана' : 'Категория обновлена')
+    const fallbackText = props.isCreate ? 'Категория успешно создана' : 'Категория обновлена'
+    showToast(response?.message || fallbackText, 4000, 'green')
     emit(props.isCreate ? 'created' : 'updated')
   } catch (error) {
     const status = error.response?.status || error.statusCode

@@ -16,7 +16,7 @@
       </Teleport>
     </ClientOnly>
 
-    <!-- O'CHIRISH UCHUN QORAMTIR FON (Asl holicha qoldi) -->
+    <!-- O'CHIRISH UCHUN QORAMTIR FON -->
     <div
         v-if="deletingProductId !== null"
         @click="cancelDelete"
@@ -34,14 +34,11 @@
 
           <!-- Rasmlar qismi -->
           <div class="bg-[#F3F4F6] rounded-xl p-4 flex gap-4 mb-8 overflow-x-auto items-center">
-
-            <!-- Tanlangan yoki bazadagi rasmlarni chizish -->
             <div
                 v-for="(imgObj, index) in imagePreviews"
                 :key="index"
                 class="w-[100px] h-[100px] bg-white rounded-lg border border-gray-300 overflow-hidden flex-shrink-0 relative group"
             >
-              <!-- imgObj obyekt bo'lsa (bazadan kelgan file_name) yoki string bo'lsa (yangi tanlangan rasm) -->
               <img :src="typeof imgObj === 'string' ? imgObj : `${baseUrl}/${pathSm}/${imgObj.link}`" class="w-full h-full object-cover" />
 
               <button
@@ -53,7 +50,6 @@
               </button>
             </div>
 
-            <!-- Yangi rasm qo'shish (+) tugmasi -->
             <button
                 type="button"
                 @click="$refs.fileInput.click()"
@@ -81,87 +77,147 @@
               </div>
             </div>
 
-            <!-- 2-qator: Kategoriya va Firma Selectlari -->
-            <div>
+            <!-- 2-qator: Kategoriya va Firma Selectlari (Dark Blue Style) -->
+            <div :class="['relative', openDropdown === 'category' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Kategoriya / Категория</label>
               <div class="relative">
-                <select v-model="editForm.category_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
-                  <option :value="1" v-if="!categories?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name_uz || cat.name_ru }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <div @click="openDropdown = openDropdown === 'category' ? null : 'category'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ categories?.find(c => c.id === editForm.category_id)?.name_uz || categories?.find(c => c.id === editForm.category_id)?.name_ru || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'category' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'category'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!categories?.length" @click="editForm.category_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="cat in categories" :key="cat.id" @click="editForm.category_id = cat.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.category_id === cat.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ cat.name_uz || cat.name_ru }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'category'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
-            <div>
+
+            <div :class="['relative', openDropdown === 'firm' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Firma / Фирма</label>
               <div class="relative">
-                <select v-model="editForm.firm_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
-                  <option :value="1" v-if="!firms?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="firm in firms" :key="firm.id" :value="firm.id">{{ firm.name_uz || firm.name || firm.id }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <div @click="openDropdown = openDropdown === 'firm' ? null : 'firm'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ firms?.find(f => f.id === editForm.firm_id)?.name_uz || firms?.find(f => f.id === editForm.firm_id)?.name || firms?.find(f => f.id === editForm.firm_id)?.id || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'firm' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'firm'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!firms?.length" @click="editForm.firm_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="firm in firms" :key="firm.id" @click="editForm.firm_id = firm.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.firm_id === firm.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ firm.name_uz || firm.name || firm.id }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'firm'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
 
-            <!-- 3-qator: Mahsulot va Valyuta Selectlari -->
-            <div>
+            <!-- 3-qator: Mahsulot va Valyuta -->
+            <div :class="['relative', openDropdown === 'typeProduct' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Mahsulot turi / Тип продукта</label>
               <div class="relative">
-                <select v-model="editForm.type_product_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
-                  <option :value="1" v-if="!typeProducts?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="item in typeProducts" :key="item.id" :value="item.id">{{ item.name_uz || item.id }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <div @click="openDropdown = openDropdown === 'typeProduct' ? null : 'typeProduct'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ typeProducts?.find(t => t.id === editForm.type_product_id)?.name_uz || typeProducts?.find(t => t.id === editForm.type_product_id)?.id || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'typeProduct' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'typeProduct'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!typeProducts?.length" @click="editForm.type_product_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="item in typeProducts" :key="item.id" @click="editForm.type_product_id = item.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.type_product_id === item.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ item.name_uz || item.id }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'typeProduct'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
-            <div>
+
+            <div :class="['relative', openDropdown === 'currency' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Valyuta / Валюта</label>
               <div class="relative">
-                <select v-model="editForm.type_currency_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
-                  <option :value="1" v-if="!typeCurrencies?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="item in typeCurrencies" :key="item.id" :value="item.id">{{ item.name_uz || item.id }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <div @click="openDropdown = openDropdown === 'currency' ? null : 'currency'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ typeCurrencies?.find(t => t.id === editForm.type_currency_id)?.name_uz || typeCurrencies?.find(t => t.id === editForm.type_currency_id)?.id || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'currency' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'currency'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!typeCurrencies?.length" @click="editForm.type_currency_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="item in typeCurrencies" :key="item.id" @click="editForm.type_currency_id = item.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.type_currency_id === item.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ item.name_uz || item.id }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'currency'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
 
-            <!-- 4-qator: Dostavka va To'lov Selectlari -->
-            <div>
+            <!-- 4-qator: Dostavka va To'lov -->
+            <div :class="['relative', openDropdown === 'delivery' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Yetkazib berish / Доставка</label>
               <div class="relative">
-                <select v-model="editForm.type_delivery_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
-                  <option :value="1" v-if="!typeDeliveries?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="item in typeDeliveries" :key="item.id" :value="item.id">{{ item.name_uz || item.id }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-              </div>
-            </div>
-            <div>
-              <label class="block text-[13px] font-medium text-gray-900 mb-2">To'lov turi / Тип оплаты</label>
-              <div class="relative">
-                <select v-model="editForm.type_payment_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900 appearance-none cursor-pointer">
-                  <option :value="1" v-if="!typePayments?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="item in typePayments" :key="item.id" :value="item.id">{{ item.name_uz || item.id }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <div @click="openDropdown = openDropdown === 'delivery' ? null : 'delivery'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ typeDeliveries?.find(t => t.id === editForm.type_delivery_id)?.name_uz || typeDeliveries?.find(t => t.id === editForm.type_delivery_id)?.id || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'delivery' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'delivery'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!typeDeliveries?.length" @click="editForm.type_delivery_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="item in typeDeliveries" :key="item.id" @click="editForm.type_delivery_id = item.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.type_delivery_id === item.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ item.name_uz || item.id }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'delivery'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
 
-            <!-- 5-qator: Narx va Chegirma Select -->
+            <div :class="['relative', openDropdown === 'payment' ? 'z-50' : 'z-10']">
+              <label class="block text-[13px] font-medium text-gray-900 mb-2">To'lov turi / Тип оплаты</label>
+              <div class="relative">
+                <div @click="openDropdown = openDropdown === 'payment' ? null : 'payment'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ typePayments?.find(t => t.id === editForm.type_payment_id)?.name_uz || typePayments?.find(t => t.id === editForm.type_payment_id)?.id || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'payment' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'payment'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!typePayments?.length" @click="editForm.type_payment_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="item in typePayments" :key="item.id" @click="editForm.type_payment_id = item.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.type_payment_id === item.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ item.name_uz || item.id }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'payment'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
+              </div>
+            </div>
+
+            <!-- 5-qator: Narx va Chegirma -->
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Narxi / Сумма</label>
               <div class="relative">
                 <input v-model="editForm.price" type="number" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
               </div>
             </div>
-            <div>
+
+            <div :class="['relative', openDropdown === 'discount' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Chegirma turi / Тип скидки</label>
               <div class="relative">
-                <select v-model="editForm.type_discount_id" class="w-full px-4 py-3 border-2 border-[#199CFF] rounded-lg text-[15px] focus:outline-none focus:border-[#199CFF] bg-white text-gray-900 shadow-[0_0_0_1px_rgba(25,156,255,0.2)] appearance-none cursor-pointer">
-                  <option :value="1" v-if="!typeDiscounts?.length">Tanlang... (Default: 1)</option>
-                  <option v-for="item in typeDiscounts" :key="item.id" :value="item.id">{{ item.name_uz || item.id }}</option>
-                </select>
-                <svg class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-[#199CFF] pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <div @click="openDropdown = openDropdown === 'discount' ? null : 'discount'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.name_uz || typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.id || 'Tanlang... (Default: 1)' }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'discount' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div v-if="openDropdown === 'discount'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
+                  <div v-if="!typeDiscounts?.length" @click="editForm.type_discount_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
+                  <div v-for="item in typeDiscounts" :key="item.id" @click="editForm.type_discount_id = item.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.type_discount_id === item.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ item.name_uz || item.id }}
+                  </div>
+                </div>
+                <div v-if="openDropdown === 'discount'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
 
@@ -313,10 +369,13 @@ let pathSm = 'storage/images/sm';
 
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
-const { priceFrom, priceTo } = useWarehouse() // categories olib tashlandi
+const { priceFrom, priceTo } = useWarehouse()
 
 const isLoading = ref(false)
 const csrfToken = useCookie('XSRF-TOKEN').value
+
+// Dropdownlarni boshqarish uchun
+const openDropdown = ref(null)
 
 // ================= FETCH LOGIC =================
 const fetchConfig = {
@@ -353,14 +412,12 @@ const confirmDelete = async (id) => {
         ? `${baseUrl}/api/settings/delete/products/${id}`
         : `${baseUrl}/api/settings/deactivate/products/${id}`
 
-    // Backenddan kelgan javobni 'response' ga saqlaymiz
     const response = await $fetch(url, {
       method: isHardDelete.value ? 'DELETE' : 'PATCH',
       credentials: 'include',
       headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
     })
 
-    // Javob ichidagi message ni chiqaramiz, agar yo'q bo'lsa zaxira yozuv chiqadi
     const fallbackText = `Mahsulot ${isHardDelete.value ? 'butunlay o\'chirildi' : 'deaktiv qilindi'}`
     showToast(response?.message || fallbackText, 3000, 'green')
 
@@ -409,7 +466,6 @@ const handleFileSelect = (e) => {
 const removeImage = async (index) => {
   const imgObj = imagePreviews.value[index]
 
-  // 1. Agar bazadan kelgan rasm bo'lsa (obyekt va id bor bo'lsa)
   if (typeof imgObj === 'object' && imgObj.id) {
     if (confirm("Haqiqatan ham bu rasmni o'chirmoqchimisiz?")) {
       try {
@@ -419,24 +475,17 @@ const removeImage = async (index) => {
           headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
         })
 
-        // Backenddan kelgan success xabarni ko'rsatamiz
         showToast(response?.message || "Rasm muvaffaqiyatli o'chirildi!", 3000, 'green')
-
-        // Muvaffaqiyatli o'chgach, uni ekrandagi ro'yxatdan ham olib tashlaymiz
         imagePreviews.value.splice(index, 1)
       } catch (error) {
         showToast("Rasmni o'chirishda xatolik yuz berdi", 3000, 'orange')
       }
     }
-  }
-  // 2. Agar hali bazaga saqlanmagan, endi tanlangan rasm bo'lsa (string)
-  else {
-    // String bo'lgan rasmlar orasidan uning haqiqiy indeksini topib, FormData uchun saqlangan fayllardan o'chiramiz
+  } else {
     const localIndex = imagePreviews.value.filter(img => typeof img === 'string').indexOf(imgObj)
     if (localIndex !== -1) {
       selectedFiles.value.splice(localIndex, 1)
     }
-    // Ekrandan o'chiramiz
     imagePreviews.value.splice(index, 1)
   }
 }
@@ -446,10 +495,9 @@ const openAddProductModal = () => {
   editForm.value = { ...defaultFormState }
   imagePreviews.value = []
   selectedFiles.value = []
+  openDropdown.value = null
   isProductModalOpen.value = true
 }
-
-// ... oldingi kodlar ...
 
 const editProduct = async (id) => {
   const p = products.value?.find(prod => prod.id === id)
@@ -479,25 +527,20 @@ const editProduct = async (id) => {
     imagePreviews.value = []
     selectedFiles.value = []
     editingProductId.value = id
+    openDropdown.value = null
 
-    // MODALNI OCHAMIZ
     isProductModalOpen.value = true
     isLoading.value = true
 
-    // RASMLARNI BAZADAN TORTIB KELAMIZ
     try {
-      // Siz so'ragan query parametrlar orqali
       const res = await $fetch(`${baseUrl}/api/settings/list/files/1?condition[table_id]=${id}&condition[table_name]=products&condition[type]=images`, {
         credentials: 'include',
         headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
       })
 
       const filesData = res?.data || []
-
-      // Agar rasmlar kelsa, ularni preview arrayiga joylaymiz
       if (filesData.length > 0) {
         filesData.forEach(fileObj => {
-          // Backenddan kelgan obyektni saqlaymiz (ichida id, file_name va hk bo'ladi)
           imagePreviews.value.push(fileObj)
         })
       }
@@ -509,11 +552,10 @@ const editProduct = async (id) => {
   }
 }
 
-// ... qolgan kodlar (submitProductForm, closeProductModal va hokazo)
-
 const closeProductModal = () => {
   isProductModalOpen.value = false
   editingProductId.value = null
+  openDropdown.value = null
 }
 
 const submitProductForm = async () => {
@@ -542,7 +584,6 @@ const submitProductForm = async () => {
 
     if (editingProductId.value) payload.append('_method', 'PATCH')
 
-    // Backenddan kelgan javobni 'response' ga saqlaymiz
     const response = await $fetch(url, {
       method: 'POST',
       body: payload,
@@ -550,7 +591,6 @@ const submitProductForm = async () => {
       headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
     })
 
-    // Javob ichidagi message ni chiqaramiz, agar yo'q bo'lsa zaxira yozuv chiqadi
     const fallbackText = editingProductId.value ? "Yangilandi!" : "Qo'shildi!"
     showToast(response?.message || fallbackText, 3000, 'green')
 

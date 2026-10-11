@@ -5,12 +5,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c96442d4-97c0-47b1-8ec6-e415b1d6b521" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/frontend/app/components/discountForm.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/app/pages/discounts.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Models/Product.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Models/Product.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/app/Services/DBHelperService.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Services/DBHelperService.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/components.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/components.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/28987c3c-64b1-42a7-9348-c27071386c08.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nuxt.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nuxt.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nuxt.node.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nuxt.node.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/types/components.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/types/components.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/app/components/categoryForm.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/components/categoryForm.vue" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/app/components/categoryNestedList.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/components/categoryNestedList.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -83,7 +92,7 @@
       <workItem from="1788746008166" duration="7890000" />
       <workItem from="1789103042506" duration="10028000" />
       <workItem from="1789392580066" duration="204195000" />
-      <workItem from="1791287149364" duration="23277000" />
+      <workItem from="1791287149364" duration="29585000" />
     </task>
     <servers />
   </component>

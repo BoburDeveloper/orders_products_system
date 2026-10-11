@@ -4,11 +4,14 @@
 
       <!-- ASOSIY KATEGORIYA QATORI -->
       <div class="w-full border border-gray-200 rounded-lg bg-white shadow-sm z-10 relative">
-        <div class="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors"
-             :class="activeCategoryId === element.id ? 'rounded-t-lg' : 'rounded-lg'">
-          <div class="flex items-center gap-3 overflow-hidden">
-            <div class="drag-handle cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-[#1A3458] shrink-0">
+        <!-- Qator to'liq bosiladigan (cursor-pointer va @click qo'shilgan) -->
+        <div class="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-50 transition-colors cursor-pointer"
+             :class="activeCategoryId === element.id ? 'rounded-t-lg' : 'rounded-lg'"
+             @click="$emit('toggle-accordion', element.id)">
 
+          <div class="flex items-center gap-3 overflow-hidden">
+            <!-- @click.stop bilan drag handle -->
+            <div @click.stop class="drag-handle cursor-grab active:cursor-grabbing p-1 text-gray-400 hover:text-[#1A3458] shrink-0">
               <svg
                   class="w-5 h-5 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing transition-colors shrink-0"
                   viewBox="0 0 24 24"
@@ -21,17 +24,17 @@
                 <circle cx="15" cy="12" r="1.5"/>
                 <circle cx="15" cy="19" r="1.5"/>
               </svg>
-
             </div>
+
             <span class="text-sm font-medium text-gray-800 truncate">{{ element.name_uz || element.name_ru }}</span>
 
             <span v-if="element.status === 1" class="px-2 py-0.5 rounded text-[10px] bg-green-100 text-green-700 shrink-0">Активен</span>
             <span v-else class="px-2 py-0.5 rounded text-[10px] bg-red-100 text-red-700 shrink-0">Неактивен</span>
 
-            <!-- O'NGGA STRELKA: Faqat parent_id yo'q va o'zidan tepada element bo'lsa chiqadi -->
+            <!-- O'NGGA STRELKA (Barcha darajalarda chiqishi uchun !element.parent_id cheklovi olib tashlandi) -->
             <button
-                v-if="!element.parent_id && index > 0"
-                @click="makeChildOfPrevious(index)"
+                v-if="index > 0"
+                @click.stop="makeChildOfPrevious(index)"
                 title="Сделать подкатегорией вышестоящей категории"
                 class="p-1 text-gray-400 hover:text-[#1A3458] hover:bg-gray-100 rounded transition shrink-0 ml-1"
             >
@@ -40,10 +43,10 @@
               </svg>
             </button>
 
-            <!-- CHAPGA STRELKA: Faqat parent_id mavjud bo'lsa (child category bo'lsa) chiqadi -->
+            <!-- CHAPGA STRELKA -->
             <button
                 v-if="element.parent_id"
-                @click="$emit('detach-parent', element.id)"
+                @click.stop="$emit('detach-parent', element.id)"
                 title="Убрать из подкатегории (сделать корневой)"
                 class="p-1 text-gray-400 hover:text-[#1A3458] hover:bg-gray-100 rounded transition shrink-0 ml-1"
             >
@@ -51,9 +54,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
               </svg>
             </button>
+
+            <!-- ADDITIONAL TITLE -->
+            <span v-if="element.additional_title_uz" class="text-xs text-gray-500 font-medium truncate ml-2">
+              {{ element.additional_title_uz }}
+            </span>
           </div>
 
-          <button @click="$emit('toggle-accordion', element.id)" class="p-2 text-gray-400 hover:text-[#1A3458] transition-transform shrink-0" :class="{'rotate-180': activeCategoryId === element.id}">
+          <button class="p-2 text-gray-400 hover:text-[#1A3458] transition-transform shrink-0" :class="{'rotate-180': activeCategoryId === element.id}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
           </button>
         </div>

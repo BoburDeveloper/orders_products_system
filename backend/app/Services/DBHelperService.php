@@ -167,8 +167,11 @@ class DBHelperService {
             $table_alias = strtr($table_prefix, ['.'=>'']);
             $join_alias = strtr($join_prefix, ['.'=>'']);
             $sql = "select {$columns} from ".env('DB_PREFIX')."{$table} {$table_alias}
-                    left join {$join_table} {$join_alias} on {$join_prefix}{$join_column} = {$table_prefix}{$own_column} and {$join_prefix}{$join_column_second} = '{$own_column_second}'
-                    where 1=1 {$rbindings['sql_columns']} order by {$table_prefix}{$sort_column} {$sort_type} LIMIT ? OFFSET ?";
+                    left join files {$join_alias} on {$join_prefix}{$join_column} = {$table_prefix}{$own_column} and {$join_prefix}{$join_column_second} = '{$own_column_second}'
+                                        and s.id = (select min(f.id) from files f where f.table_id=t.id and f.table_name='{$table}')
+                    where 1=1 {$rbindings['sql_columns']}
+                    order by {$table_prefix}{$sort_column} {$sort_type} LIMIT ? OFFSET ?";
+
         } else {
             $sql = "select ".$columns." from ".env('DB_PREFIX').$table." where 1=1 ".$rbindings['sql_columns']. " order by ".$sort_column. " ".$sort_type. " LIMIT ? OFFSET ?";
         }
