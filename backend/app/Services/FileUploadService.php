@@ -25,10 +25,9 @@ class FileUploadService{
             $type = $params['type'];
         }
 
-        if(in_array($type, ['avatar', 'image'])) {
+        if(in_array($type, ['avatar', 'image', 'desktop_image', 'mobile_image'])) {
             // 2. Eski fayllarni tozalash
-            $oldFiles = FileModel::where('table_name', $tableName)
-                ->where('table_id', $recordId)
+            $oldFiles = FileModel::where(['table_id'=>$recordId, 'table_name'=>$tableName, 'type'=>$type])
                 ->get();
 
             foreach ($oldFiles as $oldFile) {

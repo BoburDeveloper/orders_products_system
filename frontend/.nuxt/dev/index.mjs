@@ -653,7 +653,8 @@ const _inlineRuntimeConfig = {
     }
   },
   "public": {
-    "baseUrl": "http://localhost"
+    "baseUrl": "http://localhost",
+    "platformId": "1"
   }
 };
 const envOptions = {

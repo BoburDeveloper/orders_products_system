@@ -198,7 +198,7 @@
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Narxi / Сумма</label>
               <div class="relative">
-                <input v-model="editForm.price" type="number" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
+                <input v-model="editForm.price" type="text" @input="editForm.price = $event.target.value.replace(/\D/g, '')" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
               </div>
             </div>
 
@@ -225,7 +225,7 @@
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Сортировка (Sort)</label>
               <div class="relative">
-                <input v-model="editForm.sort" type="number" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
+                <input v-model="editForm.sort" type="text"  @input="editForm.sort = $event.target.value.replace(/\D/g, '')" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-[15px] focus:outline-none focus:border-[#1A3458] bg-white text-gray-900" />
               </div>
             </div>
             <div>

@@ -27,7 +27,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      baseUrl: String(process.env.NUXT_PUBLIC_BASE_URL || '')
+      baseUrl: String(process.env.NUXT_PUBLIC_BASE_URL || ''),
+      platformId: String(process.env.PLATFORM_ID || 0)
     }
   }
 })

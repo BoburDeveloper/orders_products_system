@@ -23,6 +23,7 @@ define('TYPES_PRODUCTS', 'types_products');
 define('TYPES_DELIVERY', 'types_delivery');
 define('TYPES_PAYMENT', 'types_payment');
 define('DISCOUNTS', 'discounts');
+define('BLOCKS', 'blocks');
 define('IMAGES', 'images');
 define('MIN_LIMIT', 20);
 define('MAX_LIMIT', 50);

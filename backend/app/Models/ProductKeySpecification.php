@@ -11,7 +11,7 @@ class ProductKeySpecification extends Model
     protected $fillable = [
             'name_uz',
             'name_ru',
-            'key_type',
+            'key_type_id',
             'platform_id',
             'status',
             'sort',

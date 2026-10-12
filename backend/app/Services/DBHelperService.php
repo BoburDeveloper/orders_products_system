@@ -142,7 +142,7 @@ class DBHelperService {
     public function table_prefix_ornot($table, $params=null) {
         $table_prefix = null;
         $join_prefix = null;
-        if(in_array($table, [PRODUCTS]) and isset($params['join_exist']) and $params['join_exist']) {
+        if(in_array($table, [PRODUCTS, FIRMS, BLOCKS]) and isset($params['join_exist']) and $params['join_exist']) {
             $table_prefix = 't.';
             $join_prefix = 's.';
         }

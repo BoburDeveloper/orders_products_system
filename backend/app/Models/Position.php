@@ -12,5 +12,7 @@ class Position extends Model
     protected $fillable = [
       'name_uz',
       'name_ru',
+      'sort',
+      'status'
     ];
 }

@@ -193,6 +193,7 @@ class SettingsController extends Controller
             $table_prefix = $tprefixes['table_prefix'];
             $join_prefix = $tprefixes['join_prefix'];
         }
+
         if($request->input('condition')) {
             $condition = $request->input('condition');
             $request->validate($DBHelperService->validation_rules($table, ['read'=>true]));

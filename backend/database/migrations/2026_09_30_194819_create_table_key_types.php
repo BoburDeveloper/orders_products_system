@@ -11,13 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // product_key_specifications
-        Schema::create('product_key_specifications', function (Blueprint $table) {
+        // positions
+        Schema::create('key_types', function (Blueprint $table) {
             $table->id();
             $table->string('name_uz');
             $table->string('name_ru')->nullable();
-            $table->string('key_type'); // masalan: 'string', 'number', 'boolean'
-            $table->foreignId('platform_id')->constrained('platform_types')->onDelete('cascade');
             $table->tinyInteger('status')->default(1);
             $table->integer('sort')->default(0);
             $table->timestamp('created_time')->useCurrent();
@@ -30,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('product_key_specifications');
+        Schema::dropIfExists('key_types');
     }
 };

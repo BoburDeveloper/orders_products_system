@@ -137,9 +137,9 @@ const currentSidebar = computed(() => {
 
   const crmSettingsRoutes = [
     '/categories', '/discounts', '/positions', '/roles',
-    '/firms', '/currencies', '/types-product', '/types-delivery',
+    '/firms', '/currencies', '/types-products', '/types-delivery',
     '/types-payment', '/product-key-specifications', '/key-types',
-    '/unit-measurements', '/elements'
+    '/unit-measurements', '/elements', '/blocks'
   ]
   if(crmSettingsRoutes.includes(path)) {
     return resolveComponent('SidebarSettingsCrm')

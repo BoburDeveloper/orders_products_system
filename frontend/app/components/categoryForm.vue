@@ -2,96 +2,98 @@
   <!-- Asosiy quti: O'chirishda boshqa barcha kategoriyalarni (Divanlarni ham) bosib o'tish uchun z-[9999] -->
   <div :class="['transition-all duration-300 relative w-full', isDeleting ? 'z-[9999]' : '']">
 
-    <!-- 1. QORAMTIR FON (KENGAYTIRILGAN VA 100% YOPUVCHI):
-         Qatlam muammolarini yorib o'tish uchun ekrandan 3 barobar katta (300vw/300vh) qilinib markazga qotirildi.
-         Endi u Divanlar va butun sahifani 100% yopadi, lekin formadan doim orqada (z-30) turadi. -->
+    <!-- 1. QORAMTIR FON (KENGAYTIRILGAN VA 100% YOPUVCHI) -->
     <div
         v-if="isDeleting"
         @click="cancelDelete"
         class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300vw] h-[300vh] bg-[#222222]/80 z-30 transition-opacity cursor-pointer"
     ></div>
 
-    <!-- 2. OQ FON (UMUMAN SIQMAYDI):
-         Formani ichidan siqmaslik uchun orqasiga (-inset-5) alohida mustaqil oq qatlam tashlandi.
-         Endi yozuvlar va inputlar umuman borderga yopishmaydi, joyidan siljimasdan keng va chiroyli turadi. -->
+    <!-- 2. OQ FON (UMUMAN SIQMAYDI) -->
     <div
         v-if="isDeleting"
         class="absolute -inset-5 bg-white rounded-2xl shadow-2xl z-40 pointer-events-none"
     ></div>
 
-    <!-- 3. FORMA: Hech qanday bg-white yoki padding kerak emas. O'zining original va erkin holatida z-50 bilan turadi. -->
+    <!-- 3. FORMA -->
     <form @submit.prevent="submitData" class="flex flex-col gap-5 relative z-50 w-full">
 
-      <!-- ================= RASM YUKLASH QISMI ================= -->
-      <div class="flex flex-col">
-        <label class="block text-xs font-medium text-gray-700 mb-2">Изображение категории</label>
+      <!-- ================= TEPADAGI QISM: RASM VA 4 TA INPUT ================= -->
+      <div class="flex flex-wrap lg:flex-nowrap gap-6 w-full items-start">
 
-        <!-- Rasm yuklagich (Uploader) -->
-        <div
-            class="relative group w-[175px] h-[123px] bg-[#F2F4F7] border border-gray-200 rounded-xl p-1.5 cursor-pointer overflow-hidden shadow-sm"
-            @click="$refs.fileInput.click()"
-        >
-          <!-- Yashirin file input -->
-          <input type="file" ref="fileInput" accept="image/*" class="hidden" @change="handleFileChange">
+        <!-- CHAP USTUN: Rasm yuklash (Qat'iy 350x246) -->
+        <div class="flex flex-col shrink-0" style="width: 350px;">
+          <label class="block text-xs font-medium text-gray-700 mb-1.5 ml-1">Изображение категории</label>
 
-          <!-- 1. BO'SH HOLAT (Rasm tanlanmagan bo'lsa chiqadi) -->
-          <div v-if="!imagePreview" class="w-full h-full border-2 border-dashed border-gray-300 rounded-lg bg-white flex items-center justify-center relative">
-            <div class="absolute top-1.5 left-1.5 bg-[#9CA3AF] text-white w-[22px] h-[22px] rounded-full flex items-center justify-center text-[11px] font-bold">1</div>
-            <span class="text-gray-800 font-medium text-sm">350-246 px</span>
+          <div
+              class="relative group w-[350px] h-[246px] bg-[#F2F4F7] border border-gray-200 rounded-xl p-1.5 cursor-pointer overflow-hidden shadow-sm shrink-0"
+              @click="$refs.fileInput.click()"
+          >
+            <!-- Yashirin file input -->
+            <input type="file" ref="fileInput" accept="image/*" class="hidden" @change="handleFileChange">
+
+            <!-- 1. BO'SH HOLAT -->
+            <div v-if="!imagePreview" class="w-full h-full border-2 border-dashed border-gray-300 rounded-lg bg-white flex flex-col items-center justify-center relative">
+              <div class="absolute top-3 left-3 bg-[#9CA3AF] text-white w-[26px] h-[26px] rounded-full flex items-center justify-center text-[13px] font-bold">1</div>
+              <span class="text-gray-800 font-medium text-base">350-246 px</span>
+            </div>
+
+            <!-- 2. YUKLANGAN RASM -->
+            <img v-else :src="imagePreview" class="w-full h-full object-cover rounded-lg" alt="Preview" />
+
+            <!-- 3. HOVER HOLAT -->
+            <div class="absolute inset-0 m-1.5 bg-[#597696] flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 rounded-lg">
+              <div class="bg-[#0B1C2E] p-3 rounded-2xl mb-2.5 shadow-sm">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              </div>
+              <span class="text-xs font-medium text-center leading-tight tracking-wide">Загрузите ваш<br>файл здесь</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- O'NG USTUN: 4 ta Input (2x2 Grid) -->
+        <div class="flex-1 w-full grid grid-cols-1 md:grid-cols-1 gap-5">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Название (UZ) <span class="text-red-500">*</span></label>
+            <input type="text" v-model="formData.name_uz" required class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
           </div>
 
-          <!-- 2. YUKLANGAN RASM (Rasm tanlangandan keyin chiqadi) -->
-          <img v-else :src="imagePreview" class="w-full h-full object-cover rounded-lg" alt="Preview" />
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Название (RU) <span class="text-red-500">*</span></label>
+            <input type="text" v-model="formData.name_ru" required class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
+          </div>
 
-          <!-- 3. MISHKA OBORGANDAGI KO'K HOVER (Har doim chiqadi) -->
-          <div class="absolute inset-0 m-1.5 bg-[#597696] flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 rounded-lg">
-            <div class="bg-[#0B1C2E] p-2.5 rounded-2xl mb-1.5 shadow-sm">
-              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-            </div>
-            <span class="text-[11px] font-medium text-center leading-tight tracking-wide">Загрузите ваш<br>файл здесь</span>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Доп. заголовок (UZ)</label>
+            <input type="text" v-model="formData.additional_title_uz" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Доп. заголовок (RU)</label>
+            <input type="text" v-model="formData.additional_title_ru" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
           </div>
         </div>
       </div>
       <!-- ======================================================= -->
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Название (UZ) <span class="text-red-500">*</span></label>
-          <input type="text" v-model="formData.name_uz" required class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Название (RU) <span class="text-red-500">*</span></label>
-          <input type="text" v-model="formData.name_ru" required class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Доп. заголовок (UZ)</label>
-          <input type="text" v-model="formData.additional_title_uz" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-gray-700 mb-1">Доп. заголовок (RU)</label>
-          <input type="text" v-model="formData.additional_title_ru" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
-        </div>
-
+      <!-- QOLGAN PASTKI INPUTLAR -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-1">
         <div class="relative">
           <label class="block text-xs font-medium text-gray-700 mb-1">Родительская категория</label>
-
-          <!-- Кнопка выбора в тёмно-синем стиле (точно как у Статуса) -->
+          <!-- Кнопка выбора в тёмно-синем стиле -->
           <div
               @click="isParentOpen = !isParentOpen"
               class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50"
           >
-    <span class="font-medium tracking-wide truncate pr-2">
-      {{
-        formData.parent_id === null
-            ? 'Нет (Главная категория)'
-            : (parentCategories.find(p => p.id === formData.parent_id)?.name_uz ||
-                parentCategories.find(p => p.id === formData.parent_id)?.name_ru ||
-                'Нет (Главная категория)')
-      }}
-    </span>
+            <span class="font-medium tracking-wide truncate pr-2">
+              {{
+                formData.parent_id === null
+                    ? 'Нет (Главная категория)'
+                    : (parentCategories.find(p => p.id === formData.parent_id)?.name_uz ||
+                        parentCategories.find(p => p.id === formData.parent_id)?.name_ru ||
+                        'Нет (Главная категория)')
+              }}
+            </span>
             <svg
                 :class="['w-4 h-4 transition-transform duration-200 shrink-0', isParentOpen ? 'rotate-180' : '']"
                 fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -100,12 +102,11 @@
             </svg>
           </div>
 
-          <!-- Выпадающий список (с тенью и закруглениями) -->
+          <!-- Выпадающий список -->
           <div
               v-if="isParentOpen"
               class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto"
           >
-            <!-- Вариант "Нет" -->
             <div
                 @click="setParent(null)"
                 class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors"
@@ -113,8 +114,6 @@
             >
               Нет (Главная категория)
             </div>
-
-            <!-- Другие родительские категории -->
             <div
                 v-for="parent in parentCategories"
                 :key="parent.id"
@@ -125,13 +124,7 @@
               {{ parent.name_uz || parent.name_ru }}
             </div>
           </div>
-
-          <!-- Невидимый фон для закрытия списка -->
-          <div
-              v-if="isParentOpen"
-              @click="isParentOpen = false"
-              class="fixed inset-0 z-40"
-          ></div>
+          <div v-if="isParentOpen" @click="isParentOpen = false" class="fixed inset-0 z-40"></div>
         </div>
 
         <div>
@@ -139,8 +132,9 @@
           <input type="text" v-model="formData.sort" @input="formData.sort = $event.target.value.replace(/\D/g, '')" placeholder="0" class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-[#1A3458] bg-white">
         </div>
 
+        <!-- Подкатегория -->
         <div>
-          <label class="w-full h-full flex items-center justify-between gap-2 border border-gray-300 rounded-md px-4 py-2 bg-white cursor-pointer hover:border-gray-400 transition min-w-0 mt-5 md:mt-0">
+          <label class="w-full h-full flex items-center justify-between gap-2 border border-gray-300 rounded-md px-4 py-2 bg-white cursor-pointer hover:border-gray-400 transition min-w-0 md:mt-[22px]">
             <input type="checkbox" v-model="formData.has_children" :true-value="1" :false-value="0" class="hidden">
             <span class="text-sm text-gray-800 truncate">Есть подкатегории (has_children)</span>
 
@@ -155,10 +149,9 @@
           </label>
         </div>
 
+        <!-- Статус -->
         <div class="relative">
           <label class="block text-xs font-medium text-gray-700 mb-1">Статус</label>
-
-          <!-- Кнопка выбора (соответствует стилю Company name) -->
           <div
               @click="isStatusOpen = !isStatusOpen"
               class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm"
@@ -171,36 +164,18 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
             </svg>
           </div>
-
-          <!-- Выпадающий список с закруглениями и тенью -->
           <div
               v-if="isStatusOpen"
               class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50"
           >
-            <div
-                @click="setStatus(1)"
-                class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors"
-            >
-              Активен
-            </div>
-            <div
-                @click="setStatus(0)"
-                class="px-5 py-2.5 text-sm text-[#E02424] hover:bg-gray-50 cursor-pointer transition-colors"
-            >
-              Неактивен
-            </div>
+            <div @click="setStatus(1)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Активен</div>
+            <div @click="setStatus(0)" class="px-5 py-2.5 text-sm text-[#E02424] hover:bg-gray-50 cursor-pointer transition-colors">Неактивен</div>
           </div>
-
-          <!-- Невидимый фон для закрытия списка при клике в любое другое место экрана -->
-          <div
-              v-if="isStatusOpen"
-              @click="isStatusOpen = false"
-              class="fixed inset-0 z-40"
-          ></div>
+          <div v-if="isStatusOpen" @click="isStatusOpen = false" class="fixed inset-0 z-40"></div>
         </div>
-
       </div>
 
+      <!-- TUGMALAR -->
       <div class="flex justify-end gap-3 pt-4 transition-all duration-300" :style="isDeleting ? 'margin-bottom: 135px;' : ''">
 
         <div class="relative" v-if="!isCreate">
@@ -208,7 +183,7 @@
             Удалить
           </button>
 
-          <!-- UDALIT MODAL: Hech qanday keraksiz yopishib qolishlarsiz popup holatida -->
+          <!-- UDALIT MODAL -->
           <div
               v-if="isDeleting"
               class="absolute top-0 right-[calc(100%+5px)] w-[280px] sm:w-[320px] bg-white rounded-xl shadow-xl border border-gray-200 p-5 cursor-default z-[60]"
@@ -220,7 +195,6 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
               </button>
             </div>
-
             <label class="flex items-center gap-2 mb-4 cursor-pointer group">
               <input
                   type="checkbox"
@@ -229,7 +203,6 @@
               />
               <span class="text-xs sm:text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">Удалить полностью</span>
             </label>
-
             <button
                 type="button"
                 @click="confirmDelete"
@@ -412,13 +385,13 @@ const confirmDelete = async () => {
     const method = isHardDelete.value ? 'DELETE' : 'PATCH'
     const csrfToken = useCookie('XSRF-TOKEN').value
 
-    await $fetch(url, {
+    const response = await $fetch(url, {
       method,
       headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
     })
 
     const actionText = isHardDelete.value ? 'butunlay o\'chirildi' : 'deaktiv qilindi'
-    showToast(`Категория ${actionText}`)
+    showToast(response?.message || `Категория ${actionText}`, 3000, 'green')
 
     cancelDelete()
     emit('updated')
@@ -430,15 +403,13 @@ const confirmDelete = async () => {
 // Состояние открытия выпадающего списка
 const isStatusOpen = ref(false)
 
-// Функция для обновления статуса и закрытия списка
 const setStatus = (val) => {
   formData.value.status = val
   isStatusOpen.value = false
 }
-// Ochilish/yopilish holati
+
 const isParentOpen = ref(false)
 
-// Tanlanganda qiymatni o'zgartirib, ro'yxatni yopish funksiyasi
 const setParent = (id) => {
   formData.value.parent_id = id
   isParentOpen.value = false

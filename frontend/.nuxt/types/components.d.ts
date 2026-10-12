@@ -18,7 +18,6 @@ interface _GlobalComponents {
   Captcha: typeof import("../../app/components/captcha.vue")['default']
   CategoryForm: typeof import("../../app/components/categoryForm.vue")['default']
   CategoryNestedList: typeof import("../../app/components/categoryNestedList.vue")['default']
-  DiscountForm: typeof import("../../app/components/discountForm.vue")['default']
   SidebarProfile: typeof import("../../app/components/sidebar/profile.vue")['default']
   SidebarSettingsCrm: typeof import("../../app/components/sidebar/settingsCrm.vue")['default']
   SidebarWarehouse: typeof import("../../app/components/sidebar/warehouse.vue")['default']
@@ -51,7 +50,6 @@ interface _GlobalComponents {
   LazyCaptcha: LazyComponent<typeof import("../../app/components/captcha.vue")['default']>
   LazyCategoryForm: LazyComponent<typeof import("../../app/components/categoryForm.vue")['default']>
   LazyCategoryNestedList: LazyComponent<typeof import("../../app/components/categoryNestedList.vue")['default']>
-  LazyDiscountForm: LazyComponent<typeof import("../../app/components/discountForm.vue")['default']>
   LazySidebarProfile: LazyComponent<typeof import("../../app/components/sidebar/profile.vue")['default']>
   LazySidebarSettingsCrm: LazyComponent<typeof import("../../app/components/sidebar/settingsCrm.vue")['default']>
   LazySidebarWarehouse: LazyComponent<typeof import("../../app/components/sidebar/warehouse.vue")['default']>
