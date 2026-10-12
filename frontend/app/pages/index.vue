@@ -1,5 +1,5 @@
 <template>
-  <UserForm :isProfile="true" />
+
 </template>
 
 <script setup>

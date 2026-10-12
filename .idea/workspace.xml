@@ -5,46 +5,19 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c96442d4-97c0-47b1-8ec6-e415b1d6b521" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/blocks.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/currencies.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/firms.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/key-types.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/positions.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/product-key-specifications.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/roles.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/types-delivery.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/types-payment.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/types-products.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/app/pages/unit-measurements.vue" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/app/pages/profile.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Http/Controllers/CRM/SettingsController.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Models/Position.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Models/Position.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Models/ProductKeySpecification.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Models/ProductKeySpecification.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Services/DBHelperService.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Services/DBHelperService.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/app/Services/FileUploadService.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/app/Services/FileUploadService.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/bootstrap/app.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/bootstrap/app.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/database/migrations/2026_09_18_063619_create_product_key_specifications_table.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/database/migrations/2026_10_01_063619_create_product_key_specifications_table.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/database/migrations/2026_09_18_063621_create_product_value_specifications_table.php" beforeDir="false" afterPath="$PROJECT_DIR$/backend/database/migrations/2026_10_02_063621_create_product_value_specifications_table.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.env" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/components.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/components.d.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/dev/index.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/dev/index.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/dev/index.mjs.map" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/dev/index.mjs.map" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/latest.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/ab043d14-d20a-4fe2-99ab-ecfe1a4208de.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/a91cd831-aaac-4d9e-a8c5-016546389ab7.json" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/manifest/meta/dev.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nitro.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nuxt.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nuxt.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/nuxt.node.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/nuxt.node.d.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/tailwind/postcss.mjs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/types/components.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/types/components.d.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/.nuxt/types/runtime-config.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/.nuxt/types/runtime-config.d.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/app/components/categoryForm.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/components/categoryForm.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/app/components/discountForm.vue" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/app/components/sidebar/profile.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/components/sidebar/profile.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/app/components/sidebar/settingsCrm.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/components/sidebar/settingsCrm.vue" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/app/layouts/default.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/layouts/default.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/app/pages/discounts.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/pages/discounts.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/pages/warehouse.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/nuxt.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/nuxt.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/app/pages/index.vue" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/app/pages/index.vue" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -117,7 +90,7 @@
       <workItem from="1788746008166" duration="7890000" />
       <workItem from="1789103042506" duration="10028000" />
       <workItem from="1789392580066" duration="204195000" />
-      <workItem from="1791287149364" duration="56691000" />
+      <workItem from="1791287149364" duration="59558000" />
     </task>
     <servers />
   </component>
