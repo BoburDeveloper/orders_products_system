@@ -28,6 +28,10 @@ define('IMAGES', 'images');
 define('MIN_LIMIT', 20);
 define('MAX_LIMIT', 50);
 define('TOTAL_COUNT_NUM', 201);
+define('FILES', 'files');
+define('ORDERS', 'orders');
+define('DEALS', 'deals');
+define('CUSTOMERS', 'customers');
 
 //column names
 define('CREATED_TIME', 'created_time');

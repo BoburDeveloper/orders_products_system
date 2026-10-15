@@ -3,6 +3,9 @@
     <h3 class="font-bold text-gray-900 mb-4 px-2">Настройки CRM</h3>
 
     <div class="flex flex-col gap-2 overflow-y-auto max-h-[calc(100vh-200px)] no-scrollbar">
+      <NuxtLink to="/users" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
+        Пользователи
+      </NuxtLink>
       <NuxtLink to="/categories" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
         Категории
       </NuxtLink>

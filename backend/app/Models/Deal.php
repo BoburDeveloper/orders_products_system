@@ -10,11 +10,19 @@ class Deal extends Model
     const UPDATED_AT = UPDATED_TIME;
 
     protected $fillable = [
-        'order_id',
+        'customer_id',
         'price',
         'discount_id',
         'user_id',
         'status',
         'sort'
     ];
+
+    public function customer() {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function orders() {
+        return $this->hasMany(Order::class, 'deal_id', 'id');
+    }
 }

@@ -1,8 +1,10 @@
 <?php
 namespace App\Services;
 
+use App\Models\Order;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 class DBHelperService {
 
@@ -142,7 +144,7 @@ class DBHelperService {
     public function table_prefix_ornot($table, $params=null) {
         $table_prefix = null;
         $join_prefix = null;
-        if(in_array($table, [PRODUCTS, FIRMS, BLOCKS]) and isset($params['join_exist']) and $params['join_exist']) {
+        if(in_array($table, [PRODUCTS, FIRMS, BLOCKS, DEALS]) and isset($params['join_exist']) and $params['join_exist']) {
             $table_prefix = 't.';
             $join_prefix = 's.';
         }
@@ -154,21 +156,40 @@ class DBHelperService {
 
     public function selct_join_not($params=null) {
         extract($params);
+        $join_main_relation = null;
         if(!empty($tjoin)) {
-            if($num_tjoin==1) {
+            if($num_tjoin>=1) {
                 $join_table = $tjoin[0];
+                if($join_table==FILES) {
+                    $join_column = 'table_id';
+                    $join_column_second = 'table_name';
+                    $own_column = 'id';
+                    $own_column_second = $table;
+                    $join_where = "{$join_prefix}{$join_column} = {$table_prefix}{$own_column} and {$join_prefix}{$join_column_second} = '{$own_column_second}'
+                                        and s.id = (select min(f.id) from files f where f.table_id=t.id and f.table_name='{$table}')";
+                } elseif ($join_table==CUSTOMERS) {
+                    $join_column = 'id';
+                    $own_column = 'customer_id';
+                    $join_where = "{$join_prefix}{$join_column} = {$table_prefix}{$own_column}";
+                }
             }
-            if($join_table=='files') {
-                $join_column = 'table_id';
-                $join_column_second = 'table_name';
-                $own_column = 'id';
-                $own_column_second = $table;
+            if($num_tjoin>=2) {
+                $join_table_second = $tjoin[1];
+
+                if($join_table_second==USERS) {
+                    $join_column_second_second = 'id';
+                    $own_column_second_second = 'user_id';
+                    $join_prefix_second = 'z.';
+                    $join_where_second = "{$join_prefix_second}{$join_column_second_second} = {$table_prefix}{$own_column_second_second}";
+                    $join_alias_second = 'z';
+                    $join_main_relation = "left join {$join_table_second} {$join_alias_second} on {$join_where_second}";
+                }
             }
             $table_alias = strtr($table_prefix, ['.'=>'']);
             $join_alias = strtr($join_prefix, ['.'=>'']);
             $sql = "select {$columns} from ".env('DB_PREFIX')."{$table} {$table_alias}
-                    left join files {$join_alias} on {$join_prefix}{$join_column} = {$table_prefix}{$own_column} and {$join_prefix}{$join_column_second} = '{$own_column_second}'
-                                        and s.id = (select min(f.id) from files f where f.table_id=t.id and f.table_name='{$table}')
+                    left join {$join_table} {$join_alias} on {$join_where}
+                    {$join_main_relation}
                     where 1=1 {$rbindings['sql_columns']}
                     order by {$table_prefix}{$sort_column} {$sort_type} LIMIT ? OFFSET ?";
 
@@ -178,5 +199,67 @@ class DBHelperService {
 
         return $sql;
     }
+
+    public function join_columns($tjoin, $params=null) {
+        extract($params);
+        $result = [];
+        if($num_tjoin>=1) {
+            $join_table = $tjoin[0];
+            if($join_table==FILES) {
+                $result = [$join_prefix.'link'];
+            } elseif($join_table==CUSTOMERS) {
+                $result = [$join_prefix.'name', $join_prefix.'phone'];
+            }
+        }
+        if($num_tjoin>=2) {
+            $join_table = $tjoin[1];
+            if($join_table==USERS) {
+                $result = array_merge($result, ['z.name as user_name']);
+            }
+        }
+
+
+        return $result;
+    }
+
+    public function save_multiple($params) {
+        extract($params);
+        $result = null;
+        if(isset($multiple) and $mtable=ORDERS) {
+            $column = array_key_first($multiple);
+            foreach ($multiple[$column] as $key => $value) {
+                $request_data = [
+                    'product_id'=>$value,
+                    'customer_id'=>$data->customer_id,
+                    'deal_id'=>$data->id,
+                    'status'=>$data->status,
+                    'sort'=>$data->sort,
+                ];
+                $singular = Str::singular($mtable);
+                $modelName = Str::studly($singular);
+                $modelClass = 'App\Models\\'.$modelName;
+                if(class_exists($modelClass)) {
+                    if($method=='create') {
+                        $model = new $modelClass;
+                        $result = $model->create($request_data);
+                    } elseif($method=='update') {
+                        $model = $modelClass::where(['deal_id'=>$data->id, 'customer_id'=>$data->customer_id, 'product_id'=>$value])->first();
+                        $result = $model->update($request_data);
+                    } elseif ($method=='delete') {
+                        $model = $modelClass::where(['deal_id'=>$data->id, 'customer_id'=>$data->customer_id, 'product_id'=>$value])->first();
+                        $result = $model->delete();
+                    }
+
+                } else {
+                    abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+                }
+
+
+
+            }
+        }
+        return  $result;
+    }
+
 
 }

@@ -37,6 +37,17 @@ class SettingsController extends Controller
 
         $data = $model->create($request_data);
 
+        if($request->input('mtable')) {
+            $mtable = $request->input('mtable');
+            $multiple = [];
+            foreach($request->all() as $key => $value) {
+              if(is_array($value)) {
+                  $multiple[$key] = $value;
+              }
+            }
+            $second_save = $DBHelperService->save_multiple(['mtable'=>$mtable, 'data'=>$data, 'multiple'=>$multiple, 'method'=>__FUNCTION__]);
+        }
+
         //File upload
         if ($request->file()) {
             // Barcha kelgan fayllarni (kalitlari bilan) aylanib chiqamiz
@@ -95,6 +106,17 @@ class SettingsController extends Controller
         $data = $model->update($request_data);
         $data = $model;
 
+        if($request->input('mtable')) {
+            $mtable = $request->input('mtable');
+            $multiple = [];
+            foreach($request->all() as $key => $value) {
+                if(is_array($value)) {
+                    $multiple[$key] = $value;
+                }
+            }
+            $second_save = $DBHelperService->save_multiple(['mtable'=>$mtable, 'data'=>$data, 'multiple'=>$multiple, 'method'=>__FUNCTION__]);
+        }
+
         //File upload
         if ($request->file()) {
             // Barcha kelgan fayllarni (kalitlari bilan) aylanib chiqamiz
@@ -133,6 +155,18 @@ class SettingsController extends Controller
         } else {
             abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
         }
+
+        if($request->input('mtable')) {
+            $mtable = $request->input('mtable');
+            $multiple = [];
+            foreach($request->all() as $key => $value) {
+                if(is_array($value)) {
+                    $multiple[$key] = $value;
+                }
+            }
+            $second_save = $DBHelperService->save_multiple(['mtable'=>$mtable, 'data'=>$data, 'multiple'=>$multiple, 'method'=>__FUNCTION__]);
+        }
+
         $files = FileModel::where(['table_id'=>$id, 'table_name'=>$table])->get();
 
         $this->removePhysicalFiles($files);
@@ -212,7 +246,7 @@ class SettingsController extends Controller
         $params_column = ['string'=>true, 'table_prefix'=>$table_prefix, 'join_prefix'=>$join_prefix];
 
         if(isset($join_prefix)) {
-            $join_columns = [$join_prefix.'link'];
+            $join_columns = $DBHelperService->join_columns($tjoin, ['num_tjoin'=>$num_tjoin, 'join_prefix'=>$join_prefix]);
             $params_column['join_columns'] = $join_columns;
         }
 
@@ -280,6 +314,15 @@ class SettingsController extends Controller
 
             if(method_exists($modelClass, 'file')) {
                 $query->with('file');
+            }
+
+            if($request->input('relation')) {
+                $relation = $request->input('relation');
+                if(is_array($relation)) {
+                    foreach ($relation as $key => $value) {
+                        $query->with($value);
+                    }
+                }
             }
 
             $model = $query->find($id);

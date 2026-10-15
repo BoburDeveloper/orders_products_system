@@ -12,7 +12,12 @@ class Order extends Model
     protected $fillable = [
         'product_id',
         'customer_id',
+        'deal_id',
         'status',
         'sort',
     ];
+
+    public function product() {
+        return $this->belongsTo(Product::class);
+    }
 }

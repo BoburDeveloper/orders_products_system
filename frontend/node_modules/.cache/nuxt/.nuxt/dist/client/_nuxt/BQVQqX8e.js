@@ -1,0 +1,1 @@
+import{ot as e}from"./CdJoAZvU.js";var t=e([]),n=0,r=()=>({toasts:t,showToast:(e,r=5e3,i=`success`)=>{let a=n++;t.value.push({id:a,text:e,type:i}),setTimeout(()=>{t.value=t.value.filter(e=>e.id!==a)},r)}});export{r as t};

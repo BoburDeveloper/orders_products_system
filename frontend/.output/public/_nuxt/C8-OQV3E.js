@@ -1,1 +1,0 @@
-import{R as e,d as t}from"./rJPe24-0.js";import{t as n}from"./8PFENgFo.js";import{t as r}from"./CNs_Ozdc.js";var i={__name:`index`,setup(i){return r({middleware:`auth`}),(r,i)=>{let a=n;return e(),t(a,{isProfile:!0})}}};export{i as default};
