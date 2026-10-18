@@ -96,7 +96,8 @@
         <div class="flex items-center gap-3 shrink-0">
           <div id="header-actions"></div>
 
-          <button class="border border-gray-300 text-gray-700 px-3 md:px-4 py-1.5 rounded-md hover:bg-gray-50 transition hidden sm:block shrink-0">
+          <button v-if="['website'].includes($route.name)"
+              class="border border-gray-300 text-gray-700 px-3 md:px-4 py-1.5 rounded-md hover:bg-gray-50 transition hidden sm:block shrink-0">
             Поддержка
           </button>
         </div>

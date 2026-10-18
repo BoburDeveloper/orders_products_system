@@ -11,7 +11,7 @@
 
     <div class="flex flex-col md:flex-row gap-8 md:gap-10">
       <!-- Rasm yuklash joyi -->
-      <div class="mx-auto md:mx-0 w-[200px] h-[200px] md:w-[280px] md:h-[280px] shrink-0 relative">
+      <div class="mx-auto md:mx-0 w-full aspect-square md:w-[280px] md:h-[280px] shrink-0 relative">
         <div
             @click="triggerFileInput"
             class="w-full h-full bg-[#557298] rounded-xl flex items-center justify-center shadow-inner border border-[#4a6b8c] cursor-pointer hover:bg-[#4a6b8c] transition relative overflow-hidden group"
@@ -19,10 +19,10 @@
           <input type="file" ref="fileInput" class="hidden" accept="image/*" @change="handleImageUpload">
           <div v-if="previewUrl" class="w-full h-full relative">
             <img :src="previewUrl" class="w-full h-full object-cover" alt="Avatar Preview">
-            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+            <div :class="['absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200', isFileDeleting ? 'opacity-100' : 'opacity-0 group-hover:opacity-100']">
               <button
                   type="button"
-                  @click.stop="deleteImage"
+                  @click.stop="isFileDeleting = true"
                   class="absolute top-[2px] right-[2px] bg-red-500 hover:bg-red-600 text-white p-1 rounded-md transition-colors shadow-sm"
                   title="Удалить изображение"
               >
@@ -36,6 +36,16 @@
             <svg class="w-12 h-12 md:w-16 md:h-16 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
           </div>
         </div>
+
+        <DeleteModal
+        v-if="isFileDeleting"
+        :showCheckbox="false"
+        title="Вы действительно хотите удалить это изображения?"
+        @cancel="isFileDeleting = false"
+        @confirm="deleteFile"
+        class="!top-10 !left-[105%] !right-auto z-[70]"
+        />
+
       </div>
 
       <div class="flex-1 space-y-5 md:space-y-4 w-full">
@@ -330,8 +340,8 @@ const handleImageUpload = (event) => {
   }
 }
 
-const deleteImage = async () => {
-  if (!confirm('Вы действительно хотите удалить это изображение?')) return;
+const isFileDeleting = ref(false)
+const deleteFile = async () => {
 
   try {
     isLoading.value = true;
@@ -359,6 +369,7 @@ const deleteImage = async () => {
     showToast('Ошибка при удалении изображения', 3000, 'orange');
   } finally {
     isLoading.value = false;
+    isFileDeleting.value = false
   }
 };
 
