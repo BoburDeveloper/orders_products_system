@@ -19,18 +19,19 @@
           <input type="file" ref="fileInput" class="hidden" accept="image/*" @change="handleImageUpload">
           <div v-if="previewUrl" class="w-full h-full relative">
             <img :src="previewUrl" class="w-full h-full object-cover" alt="Avatar Preview">
-            <div :class="['absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200', isFileDeleting ? 'opacity-100' : 'opacity-0 group-hover:opacity-100']">
-              <button
-                  type="button"
-                  @click.stop="isFileDeleting = true"
-                  class="absolute top-[2px] right-[2px] bg-red-500 hover:bg-red-600 text-white p-1 rounded-md transition-colors shadow-sm"
-                  title="Удалить изображение"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-              </button>
+            <div :class="['absolute inset-0 bg-black/40 transition-opacity duration-200 z-10 pointer-events-none', isFileDeleting ? 'opacity-100' : 'opacity-0 md:group-hover:opacity-100']">
             </div>
+            <button
+                type="button"
+                @click.stop="isFileDeleting = true"
+                @touchstart.stop="isFileDeleting = true"
+                :class="['absolute top-[2px] right-[2px] bg-red-500 hover:bg-red-600 text-white p-1 rounded-md transition-opacity duration-200 shadow-sm z-20 pointer-events-auto', isFileDeleting ? 'opacity-100' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100']"
+                title="Удалить изображение"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
           </div>
           <div v-else class="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white/30 flex items-center justify-center group-hover:scale-105 transition-transform">
             <svg class="w-12 h-12 md:w-16 md:h-16 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -43,7 +44,7 @@
         title="Вы действительно хотите удалить это изображения?"
         @cancel="isFileDeleting = false"
         @confirm="deleteFile"
-        class="!top-10 !left-[105%] !right-auto z-[70]"
+        class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 translate-y-1/2 md:!top-10 md:!left-[105%] !right-auto z-[70]"
         />
 
       </div>
