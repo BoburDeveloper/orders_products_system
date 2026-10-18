@@ -16,7 +16,14 @@ export default defineNuxtConfig({
   },
   srcDir: 'app/',
 
-  // Nitro bloki olib tashlandi, chunki standart holatda Nuxt o'zi SSR (node-server) bo'lib build bo'ladi.
+  // NITRO SOZLAMASI (Barcha sahifalarni avtomatik generatsiya qilish uchun)
+  nitro: {
+    preset: 'static',
+    prerender: {
+      failOnError: false,
+      crawlLinks: true, // <--- MANA BU NARSANI QO'SHING! Saytdagi barcha linklarni o'zi topib render qiladi
+    }
+  },
 
   runtimeConfig: {
     public: {

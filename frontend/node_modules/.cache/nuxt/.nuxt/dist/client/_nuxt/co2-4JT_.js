@@ -1,1 +1,0 @@
-import{R as e,d as t}from"./CdJoAZvU.js";import{t as n}from"./CNs_Ozdc.js";import{t as r}from"./kogOIi_Y.js";var i={__name:`profile`,setup(i){return n({middleware:`auth`}),(n,i)=>{let a=r;return e(),t(a,{isProfile:!0})}}};export{i as default};

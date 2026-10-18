@@ -1,1 +1,0 @@
-import{i as e}from"./DGou0pCs.js";var t=()=>{let t=e(),n=()=>{t.callHook(`page:start`)},r=()=>{t.callHook(`page:finish`)};return{startLoading:n,stopLoading:r,withLoading:async e=>{n();try{return await e()}finally{r()}}}};export{t};

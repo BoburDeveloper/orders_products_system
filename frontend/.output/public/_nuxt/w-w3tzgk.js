@@ -1,1 +1,0 @@
-import{t as e}from"./CNs_Ozdc.js";var t={__name:`index`,setup(t){return e({middleware:`auth`}),(e,t)=>null}};export{t as default};
