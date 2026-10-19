@@ -46,6 +46,12 @@
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
           Настройка
         </NuxtLink>
+
+        <!-- Chiqish qismi -->
+        <a href="javascript:void(0);" @click.prevent="logout" class="flex items-center gap-3 px-4 py-3 rounded-md border border-[#2a4165] hover:bg-white/5 transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          Выход
+        </a>
       </nav>
     </aside>
 
@@ -63,31 +69,38 @@
           </div>
 
           <div class="relative shrink-0">
+            <!-- Tanlangan regionni ko'rsatuvchi tugma -->
             <button @click="isOpen = !isOpen" class="bg-[#1A3458] text-white px-3 md:px-4 py-1.5 rounded-md flex items-center gap-2 relative z-20 whitespace-nowrap">
-              <span class="hidden sm:inline">Профил</span>
-              <span class="sm:hidden">Профил...</span>
+              <span class="hidden sm:inline">{{ selectedRegionName }}</span>
+              <span class="sm:hidden truncate max-w-[120px]">{{ selectedRegionName }}</span>
               <svg :class="{'rotate-180': isOpen}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
 
             <!-- Ekranning bo'sh joyiga bosganda menyu yopilishi uchun -->
             <div v-if="isOpen" @click="isOpen = false" class="fixed inset-0 z-10"></div>
 
-            <!-- TO'G'RILANGAN MENYU QISMI -->
-            <div v-if="isOpen" class="absolute right-0 sm:left-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg py-1 z-20">
+            <!-- REGIONLAR RO'YXATI -->
+            <div v-if="isOpen" class="absolute right-0 sm:left-0 mt-2 w-56 bg-white border border-gray-200 rounded-md shadow-lg py-1 z-20 max-h-60 overflow-y-auto custom-scrollbar">
 
-              <!-- Profil qismi -->
-              <NuxtLink to="/profile" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors">
-                <svg class="w-4 h-4 shrink-0 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                Изменить
-              </NuxtLink>
+              <!-- Default: Barcha regionlar (value: 0) -->
+              <button
+                  @click="selectRegion(0)"
+                  :class="['w-full text-left px-4 py-2.5 text-sm transition-colors', selectedRegion === 0 ? 'bg-gray-100 font-medium text-[#1A3458]' : 'text-gray-700 hover:bg-gray-50']"
+              >
+                Все регионы
+              </button>
 
               <div class="border-t border-gray-100 my-1"></div>
 
-              <!-- Chiqish qismi -->
-              <a href="javascript:void(0);" @click.prevent="logout" class="flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-gray-100 transition-colors">
-                <svg class="w-4 h-4 shrink-0 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                Chiqish
-              </a>
+              <!-- API dan kelgan regionlar -->
+              <button
+                  v-for="region in regionsResponse?.data || []"
+                  :key="region.id"
+                  @click="selectRegion(region.id)"
+                  :class="['w-full text-left px-4 py-2 text-sm transition-colors', selectedRegion === region.id ? 'bg-gray-100 font-medium text-[#1A3458]' : 'text-gray-700 hover:bg-gray-50']"
+              >
+                {{ region.name_uz || region.name_ru }}
+              </button>
 
             </div>
           </div>
@@ -119,8 +132,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
+const { baseUrl } = useAuth()
 const route = useRoute()
 
 // Faqatgina Layout uchun kerak bo'lgan holatlar (state)
@@ -129,6 +143,31 @@ const isSidebarOpen = ref(false)
 
 // Auth logikasi (chiqish tugmasi uchun)
 const { logout } = useAuth()
+const selectedRegion = ref(0)
+
+// API orqali regionlarni tortib kelish
+const { data: regionsResponse } = await useFetch(`${baseUrl}/api/settings/list/regions/1`, {
+  server: false,
+  lazy: true,
+  credentials: 'include',
+  headers: { 'Accept': 'application/json' }
+})
+
+// Tugmada ko'rsatiladigan yozuvni hisoblash
+const selectedRegionName = computed(() => {
+  if (selectedRegion.value === 0) return 'Все регионы'
+  const region = regionsResponse.value?.data?.find(r => r.id === selectedRegion.value)
+  return region ? (region.name_uz || region.name_ru) : 'Все регионы'
+})
+
+// Regionni tanlash funksiyasi
+const selectRegion = (id) => {
+  selectedRegion.value = id
+  isOpen.value = false
+
+  // Bu yerda tanlangan region ID sini (id) boshqa komponentlarga
+  // uzatish yoki API ni qayta chaqirish mantig'ini yozishingiz mumkin.
+}
 
 // URL'ga qarab qaysi "chap menyu"ni chiqarishni hal qiluvchi mantiq
 const currentSidebar = computed(() => {

@@ -15,7 +15,8 @@ class Deal extends Model
         'discount_id',
         'user_id',
         'status',
-        'sort'
+        'sort',
+        'stage_id'
     ];
 
     public function customer() {

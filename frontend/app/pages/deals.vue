@@ -26,7 +26,7 @@
         <div
             v-for="stage in stagesWithDeals"
             :key="stage.id"
-            class="w-[300px] xl:w-[320px] shrink-0 flex flex-col gap-4 h-full"
+            class="w-[300px] xl:w-[320px] shrink-0 flex flex-col gap-4 h-full border border-[#879AAD] rounded-2xl shadow-[0_4px_12px_rgba(135,154,173,0.25)] p-3 bg-white"
         >
           <!-- USTUN TEPASI -->
           <div class="bg-[#F3F4F6] border border-gray-200 rounded-lg p-3 flex flex-col gap-3 shadow-sm shrink-0">
@@ -41,7 +41,7 @@
               </div>
               <div class="flex-[1.5] bg-white border border-gray-200 rounded p-2 flex flex-col">
                 <span class="text-[10px] text-gray-500 uppercase">на сумму:</span>
-                <span class="font-bold text-gray-900 text-sm">{{ formatPrice(stage.totalSum) }}</span>
+                <span class="font-bold text-gray-900 text-sm whitespace-nowrap truncate">{{ formatPrice(stage.totalSum) }}</span>
               </div>
             </div>
           </div>
@@ -59,11 +59,7 @@
                 :class="[
                   'w-full flex flex-col p-4 rounded-xl border text-left transition-all shadow-sm shrink-0',
                   activeId === deal.id ? 'ring-2 ring-[#1A3458]' : '',
-                  deal.status === 1 ? 'bg-orange-100 border-orange-200 hover:bg-orange-200' :
-                  deal.status === 2 ? 'bg-amber-100 border-amber-200 hover:bg-amber-200' :
-                  deal.status === 5 ? 'bg-red-100 border-red-200 hover:bg-red-200' :
-                  deal.status === 20 ? 'bg-blue-100 border-blue-200 hover:bg-blue-200' :
-                  'bg-[#EAF3F9] border-[#D0E2EF] hover:bg-[#e0edf6]'
+                  getDealColorClass(stage.name_ru || stage.name_uz)
                 ]"
             >
               <div class="flex items-start justify-between mb-2">
@@ -73,7 +69,7 @@
 
               <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5">
                 <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">на сумму:</span>
-                <span class="font-bold text-gray-900 text-base">{{ formatPrice(deal.price) }}</span>
+                <span class="font-bold text-gray-900 text-base whitespace-nowrap truncate">{{ formatPrice(deal.price) }}</span>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 mt-auto">
@@ -230,41 +226,62 @@
                 <div class="text-right flex flex-col justify-center shrink-0">
                   <span class="text-gray-400 text-[10px] uppercase tracking-wide">MAXSULOT NARXI</span>
                   <span v-if="prod.old_price" class="text-gray-400 text-xs line-through">{{ formatPrice(prod.old_price) }}</span>
-                  <span class="font-bold text-gray-900 text-sm">{{ formatPrice(prod.price) }}</span>
+                  <span class="font-bold text-gray-900 text-sm whitespace-nowrap">{{ formatPrice(prod.price) }}</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 3. HOLAT (STATUS TOGGLE) -->
-          <div class="flex flex-col gap-2 border-b border-gray-100 pb-6">
-            <label class="block text-xs font-medium text-gray-500 mb-1">Buyurtma holati</label>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <button @click="(form.status = 1)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 1 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                Jarayonda
-                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 1 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                  <svg v-if="form.status === 1" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                </div>
-              </button>
-              <button @click="(form.status = 20)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 20 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                Yetkazib berildi
-                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 20 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                  <svg v-if="form.status === 20" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                </div>
-              </button>
-              <button @click="(form.status = 5)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 5 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                Bekor qilindi
-                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 5 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                  <svg v-if="form.status === 5" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                </div>
-              </button>
-              <button @click="(form.status = 2)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 2 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                Не дозвон
-                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 2 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                  <svg v-if="form.status === 2" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                </div>
-              </button>
+          <!-- 3. HOLAT VA BOSQICH (STATUS & STAGE) -->
+          <div class="flex flex-col gap-5 border-b border-gray-100 pb-6">
+
+            <!-- Buyurtma holati -->
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Buyurtma holati</label>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <button @click="(form.status = 1)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 1 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                  Jarayonda
+                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 1 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                    <svg v-if="form.status === 1" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                  </div>
+                </button>
+                <button @click="(form.status = 20)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 20 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                  Yetkazib berildi
+                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 20 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                    <svg v-if="form.status === 20" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                  </div>
+                </button>
+                <button @click="(form.status = 5)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 5 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                  Bekor qilindi
+                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 5 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                    <svg v-if="form.status === 5" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                  </div>
+                </button>
+              </div>
             </div>
+
+            <!-- Mahsulot holati (Stage) -->
+            <div class="relative w-full">
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot holati (Bosqich)</label>
+              <div @click="isStageOpen = !isStageOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
+                <span class="font-medium tracking-wide truncate pr-2">
+                  {{
+                    form.stage_id
+                        ? (stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_uz || stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_ru || 'Tanlang')
+                        : "Bosqichni tanlang"
+                  }}
+                </span>
+                <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isStageOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+
+              <div v-if="isStageOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
+                <div v-for="stage in stagesResponse?.data || []" :key="stage.id" @click="setStage(stage.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.stage_id === stage.id ? 'bg-gray-50 font-medium' : ''">
+                  {{ stage.name_uz || stage.name_ru }}
+                </div>
+              </div>
+              <div v-if="isStageOpen" @click="isStageOpen = false" class="fixed inset-0 z-40"></div>
+            </div>
+
           </div>
 
           <!-- 4. TOTAL VA CHEGIRMA -->
@@ -333,7 +350,7 @@ const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const csrfToken = useCookie('XSRF-TOKEN').value
 
-// API chaqiruvlari (Stages qo'shildi)
+// API chaqiruvlari
 const { data: stagesResponse, pending: stagesPending } = await useFetch(`${baseUrl}/api/settings/list/stages/1?sort_column=sort&sort_type=asc`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
@@ -351,6 +368,7 @@ const isCreating = ref(false)
 const activeId = ref(null)
 const isLoading = ref(false)
 const isDiscountOpen = ref(false)
+const isStageOpen = ref(false) // Yangi stage dropdown uchun
 
 // ========= STAGE_ID BO'YICHA GROUP QILISH VA HISOBLASH =========
 const stagesWithDeals = computed(() => {
@@ -382,7 +400,6 @@ let isDragging = false
 let startX = 0
 let scrollLeftStart = 0
 
-// Har safar doska harakatlanganda qora tugma o'rnini hisoblash
 const updateThumbPosition = () => {
   if (!boardContainer.value) return
   const board = boardContainer.value
@@ -396,31 +413,25 @@ const updateThumbPosition = () => {
 
   showCustomScroll.value = true
 
-  // Quti ekranda paydo bo'lishini (DOM yangilanishini) kutamiz
   nextTick(() => {
     if (!scrollTrack.value) return
     const track = scrollTrack.value
 
-    // Tugma kengligi qancha qismni qoplaganiga qarab hisoblanadi
     const ratio = board.clientWidth / board.scrollWidth
     thumbWidth.value = Math.max(30, track.clientWidth * ratio)
 
-    // Tugma o'rni hisobi
     const scrollRatio = board.scrollLeft / maxScroll
     const maxThumbPosition = track.clientWidth - thumbWidth.value
     thumbPosition.value = scrollRatio * maxThumbPosition
   })
 }
 
-// Data API'dan yuklanganda scrollni avtomat hisoblash
 watch(stagesWithDeals, () => {
   nextTick(() => {
     setTimeout(updateThumbPosition, 300)
   })
 }, { deep: true })
 
-
-// Drag & Drop hodisalari
 const startDrag = (e) => {
   isDragging = true
   startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX
@@ -445,10 +456,9 @@ const onDrag = (e) => {
   const maxThumbPosition = track.clientWidth - thumbWidth.value
   const maxScroll = board.scrollWidth - board.clientWidth
 
-  // Delta qancha pikselli surilish ekanligini scroll qismiga hisoblab o'tkazamiz
   const scrollRatio = deltaX / maxThumbPosition
   board.scrollLeft = scrollLeftStart + (scrollRatio * maxScroll)
-  updateThumbPosition() // tortish jarayonida qora tugmani vizual yangilash
+  updateThumbPosition()
 }
 
 const stopDrag = () => {
@@ -459,7 +469,6 @@ const stopDrag = () => {
   document.removeEventListener('touchend', stopDrag)
 }
 
-// Fonga bosganda sakrash
 const handleTrackClick = (e) => {
   if (e.target === scrollThumb.value) return
 
@@ -480,7 +489,6 @@ const handleTrackClick = (e) => {
   })
 }
 
-// Eventlarni ro'yxatdan o'tkazish
 onMounted(() => {
   if (boardContainer.value) {
     boardContainer.value.addEventListener('scroll', updateThumbPosition)
@@ -496,15 +504,22 @@ onUnmounted(() => {
 })
 // ==============================================
 
-
 const getStatusLabel = (s) => {
-  const map = { 1: 'Jarayonda', 20: 'Yetkazib berildi', 5: 'Bekor qilindi', 2: 'Не дозвон' }
+  const map = { 1: 'Jarayonda', 20: 'Yetkazib berildi', 5: 'Bekor qilindi' }
   return map[s] || s || 'Noma\'lum'
 }
 
+const getDealColorClass = (name) => {
+  const n = (name || '').toLowerCase()
+  if (n.includes('реклама')) return 'bg-blue-50 border-blue-200 hover:bg-blue-100'
+  if (n.includes('шоурум')) return 'bg-green-50 border-green-200 hover:bg-green-100'
+  if (n.includes('не дозвон')) return 'bg-orange-50 border-orange-200 hover:bg-orange-100'
+  if (n.includes('решение')) return 'bg-red-50 border-red-200 hover:bg-red-100'
+  return 'bg-[#F3F4F6] border-[#E5E7EB] hover:bg-[#DCDCDE]'
+}
+
 const formatPrice = (p) => {
-  if (!p) return '0'
-  return Number(p).toLocaleString('ru-RU').replace(/,/g, ' ')
+  return p
 }
 
 const getProductImage = (prod) => {
@@ -524,6 +539,7 @@ const getProductImage = (prod) => {
 const form = reactive({
   discount_id: null,
   status: 1,
+  stage_id: null, // YANGA QO'SHILDI
   user_id: null,
 })
 
@@ -533,6 +549,12 @@ const selectedProducts = ref([])
 const setDiscount = (id) => {
   form.discount_id = id
   isDiscountOpen.value = false
+}
+
+// Yangi Stage set funksiyasi
+const setStage = (id) => {
+  form.stage_id = id
+  isStageOpen.value = false
 }
 
 const customerQuery = ref('')
@@ -618,6 +640,7 @@ const calculatedTotal = computed(() => {
 const resetForm = () => {
   form.discount_id = null
   form.status = 1
+  form.stage_id = null // Tizim avtomatik yoki null holatda default qabul qiladi
   form.user_id = null
   selectedCustomer.value = null
   selectedProducts.value = []
@@ -636,7 +659,6 @@ const openCreateForm = () => {
 const closeForm = () => {
   isCreating.value = false
   activeId.value = null
-  // Forma yopilgandan so'ng, DOM yangilangach yana scrollni hisoblash
   nextTick(() => { setTimeout(updateThumbPosition, 100) })
 }
 
@@ -653,6 +675,7 @@ const viewDeal = async (deal) => {
 
     form.discount_id = d.discount_id !== undefined ? d.discount_id : null
     form.status = d.status !== undefined ? Number(d.status) : 1
+    form.stage_id = d.stage_id !== undefined ? Number(d.stage_id) : null // Tahrirlashda bosqichni yuklash
     form.user_id = d.user_id !== undefined ? d.user_id : null
 
     if (d.products) {
@@ -688,6 +711,7 @@ const submitData = async () => {
     discount_id: form.discount_id,
     price: calculatedTotal.value,
     status: form.status,
+    stage_id: form.stage_id, // YANGA QO'SHILDI
     user_id: form.user_id ? form.user_id : sessionUserId
   }
 
