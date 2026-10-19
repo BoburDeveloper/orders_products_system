@@ -1,5 +1,5 @@
 <template>
-  <div class="flex-1 w-full max-w-5xl flex flex-col gap-8">
+  <div class="flex-1 w-full max-w-5xl flex flex-col gap-8 relative">
 
     <ClientOnly>
       <Teleport to="#header-actions">
@@ -118,8 +118,8 @@
                 </svg>
               </div>
               <div v-if="isValueTypeOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
-                <div @click="setValueType('percent')" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.value === 'percent' ? 'bg-gray-50 font-medium' : ''">Процент%</div>
-                <div @click="setValueType('sum')" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.status === 'sum' ? 'bg-gray-50 font-medium' : ''">SUM</div>
+                <div @click="setValueType('percent')" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.value_type === 'percent' ? 'bg-gray-50 font-medium' : ''">Процент%</div>
+                <div @click="setValueType('sum')" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.value_type === 'sum' ? 'bg-gray-50 font-medium' : ''">SUM</div>
               </div>
               <div v-if="isValueTypeOpen" @click="isValueTypeOpen = false" class="fixed inset-0 z-0"></div>
             </div>
@@ -157,17 +157,26 @@
             </div>
           </div>
 
-          <div class="pt-4 flex flex-col md:flex-row gap-3">
+          <div class="pt-4 flex flex-col md:flex-row gap-3 relative">
             <button type="button" @click="submitData(activeId === null)" :disabled="isLoading" class="bg-[#1A3458] text-white px-6 py-2.5 rounded-md shadow-sm hover:bg-[#2a4165] transition font-medium flex items-center justify-center gap-2.5 disabled:opacity-70 cursor-pointer flex-1 md:flex-none">
               <span>{{ activeId ? 'Сохранить изменения' : 'Создать скидку' }}</span>
               <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
             </button>
-            <button v-if="activeId" type="button" @click="handleAction('deactivate')" :disabled="isLoading" class="bg-orange-100 text-orange-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-orange-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
-              Деактивировать
-            </button>
-            <button v-if="activeId" type="button" @click="handleAction('delete')" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
-              Удалить полностью
-            </button>
+
+            <!-- DELETE BUTTON VA INCLUDE Qilingan DELETE MODAL -->
+            <div v-if="activeId" class="relative">
+              <button type="button" @click="isDeleting = true" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 h-full">
+                Удалить полностью
+              </button>
+
+              <DeleteModal
+                  v-if="isDeleting"
+                  :showCheckbox="false"
+                  @cancel="isDeleting = false"
+                  @confirm="confirmDelete"
+                  class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-10 md:!left-[105%] !right-auto z-[70]"
+              />
+            </div>
           </div>
         </div>
       </Teleport>
@@ -179,14 +188,17 @@
 <script setup>
 definePageMeta({ middleware: 'auth' })
 import { ref, reactive, computed, nextTick } from 'vue'
+import DeleteModal from '~/components/DeleteModal.vue'
 
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const csrfToken = useCookie('XSRF-TOKEN').value
 
+const page = 'discounts'
+
 const teleportTarget = ref(null)
 
-const { data: discountsResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/discounts/1?sort_column=id&sort_type=desc`, {
+const { data: discountsResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/${page}/1?sort_column=id&sort_type=desc`, {
   server: false,
   lazy: true,
   credentials: 'include',
@@ -198,6 +210,9 @@ const activeId = ref(null)
 const isLoading = ref(false)
 const isStatusOpen = ref(false)
 const isValueTypeOpen = ref(false)
+
+// Delete Modal states
+const isDeleting = ref(false)
 
 const isCreateMode = computed(() => activeId.value === null)
 
@@ -239,6 +254,7 @@ const closeForm = () => {
   teleportTarget.value = null
   isCreating.value = false
   activeId.value = null
+  isDeleting.value = false
 }
 
 const openCreateForm = async () => {
@@ -255,6 +271,7 @@ const openCreateForm = async () => {
 const toggleAccordion = async (item) => {
   teleportTarget.value = null
   isCreating.value = false
+  isDeleting.value = false
 
   if (activeId.value === item.id) {
     activeId.value = null
@@ -310,8 +327,8 @@ const submitData = async (isCreateSubmit) => {
 
   try {
     const targetUrl = isCreateSubmit
-        ? `${baseUrl}/api/settings/create/discounts`
-        : `${baseUrl}/api/settings/update/discounts/${form.id}`
+        ? `${baseUrl}/api/settings/create/${page}`
+        : `${baseUrl}/api/settings/update/${page}/${form.id}`
 
     const response = await $fetch(targetUrl, {
       method: 'POST',
@@ -331,23 +348,18 @@ const submitData = async (isCreateSubmit) => {
   }
 }
 
-const handleAction = async (type) => {
-  const isDelete = type === 'delete'
-  if (!confirm(isDelete ? 'Haqiqatan ham butunlay o\'chirmoqchimisiz?' : 'Haqiqatan ham deaktiv qilmoqchimisiz?')) return
-
+const confirmDelete = async () => {
   isLoading.value = true
   try {
-    const url = isDelete
-        ? `${baseUrl}/api/settings/delete/discounts/${form.id}`
-        : `${baseUrl}/api/settings/deactivate/discounts/${form.id}`
-
+    const url = `${baseUrl}/api/settings/delete/${page}/${form.id}`
     const response = await $fetch(url, {
-      method: isDelete ? 'DELETE' : 'PATCH',
+      method: 'DELETE',
       credentials: 'include',
       headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
     })
 
-    showToast(response?.message || (isDelete ? "O'chirildi!" : "Deaktiv qilindi!"), 4000, 'green')
+    showToast(response?.message || "O'chirildi!", 4000, 'green')
+    isDeleting.value = false
     closeForm()
     await refresh()
   } catch (error) {
