@@ -1,5 +1,5 @@
 <template>
-  <div class="flex-1 w-full max-w-7xl flex flex-col gap-8">
+  <div class="flex-1 w-full flex flex-col gap-6 relative">
 
     <ClientOnly>
       <Teleport to="#header-actions">
@@ -10,289 +10,333 @@
       </Teleport>
     </ClientOnly>
 
-    <div class="flex flex-col lg:flex-row gap-6 items-start">
+    <div class="flex flex-col lg:flex-row gap-6 items-start h-[calc(100vh-140px)] min-h-[600px] relative">
 
-      <!-- ================== CHAP SIDEBAR (BITIMLAR RO'YXATI) ================== -->
-      <div class="w-full lg:w-[350px] shrink-0 bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
-        <div class="flex items-center justify-between border-b border-gray-300 pb-3">
-          <span class="text-sm font-bold text-gray-900">Сделки (Bitimlar)</span>
+      <!-- ================== YUKLANISH HOLATI ================== -->
+      <div v-if="pending || stagesPending" class="flex-1 w-full flex items-center justify-center text-gray-500 py-10">
+        Загрузка данных...
+      </div>
+
+      <!-- ================== KANBAN DOSKA (GORIZONTAL USTUNLAR) ================== -->
+      <div
+          v-show="!(pending || stagesPending) && !isCreating && !activeId"
+          ref="boardContainer"
+          class="flex-1 w-full h-full overflow-auto flex items-start gap-4 pb-4 px-1 select-none hide-scrollbar"
+      >
+        <div
+            v-for="stage in stagesWithDeals"
+            :key="stage.id"
+            class="w-[300px] xl:w-[320px] shrink-0 flex flex-col gap-4 h-full"
+        >
+          <!-- USTUN TEPASI -->
+          <div class="bg-[#F3F4F6] border border-gray-200 rounded-lg p-3 flex flex-col gap-3 shadow-sm shrink-0">
+            <h3 class="font-bold text-gray-800 text-sm flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 bg-gray-500 rounded-full"></span>
+              {{ stage.name_uz || stage.name_ru }}
+            </h3>
+            <div class="flex gap-2">
+              <div class="flex-1 bg-white border border-gray-200 rounded p-2 flex flex-col">
+                <span class="text-[10px] text-gray-500 uppercase">сделка:</span>
+                <span class="font-bold text-gray-900 text-sm">{{ stage.count }}</span>
+              </div>
+              <div class="flex-[1.5] bg-white border border-gray-200 rounded p-2 flex flex-col">
+                <span class="text-[10px] text-gray-500 uppercase">на сумму:</span>
+                <span class="font-bold text-gray-900 text-sm">{{ formatPrice(stage.totalSum) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHU USTUNGA TEGISHLI BITIMLAR RO'YXATI -->
+          <div class="flex flex-col gap-3 overflow-y-auto pr-1 pb-4 h-full custom-scrollbar" @wheel.stop>
+            <div v-if="stage.deals.length === 0" class="text-center text-xs text-gray-400 py-4">
+              Сделок пока нет
+            </div>
+
+            <button
+                v-for="deal in stage.deals"
+                :key="deal.id"
+                @click="viewDeal(deal)"
+                :class="[
+                  'w-full flex flex-col p-4 rounded-xl border text-left transition-all shadow-sm shrink-0',
+                  activeId === deal.id ? 'ring-2 ring-[#1A3458]' : '',
+                  deal.status === 1 ? 'bg-orange-100 border-orange-200 hover:bg-orange-200' :
+                  deal.status === 2 ? 'bg-amber-100 border-amber-200 hover:bg-amber-200' :
+                  deal.status === 5 ? 'bg-red-100 border-red-200 hover:bg-red-200' :
+                  deal.status === 20 ? 'bg-blue-100 border-blue-200 hover:bg-blue-200' :
+                  'bg-[#EAF3F9] border-[#D0E2EF] hover:bg-[#e0edf6]'
+                ]"
+            >
+              <div class="flex items-start justify-between mb-2">
+                <span class="font-bold text-gray-900 text-base truncate pr-2">{{ deal.user_name || 'User' }}</span>
+                <span class="font-bold text-gray-900 text-base">№{{ deal.id }}</span>
+              </div>
+
+              <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5">
+                <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">на сумму:</span>
+                <span class="font-bold text-gray-900 text-base">{{ formatPrice(deal.price) }}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-auto">
+                <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ deal?.phone || 'N/A' }}</span>
+                <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ getStatusLabel(deal.status) }}</span>
+              </div>
+            </button>
+          </div>
         </div>
+      </div>
 
-        <div v-if="pending" class="text-gray-500 text-sm text-center py-4">Загрузка сделок...</div>
-        <div v-else-if="!dealsResponse?.data?.length" class="text-gray-400 text-sm text-center py-4">Сделок пока нет</div>
-
-        <div v-else class="flex flex-col gap-3 max-h-[800px] overflow-y-auto pr-1">
-          <button
-              v-for="deal in dealsResponse?.data || []"
-              :key="deal.id"
-              @click="viewDeal(deal)"
-              :class="[
-                'w-full flex flex-col p-4 rounded-xl border text-left transition-all shadow-sm',
-                activeId === deal.id ? 'ring-2 ring-[#1A3458]' : '',
-                deal.status === 1 ? 'bg-orange-100 border-orange-200 hover:bg-orange-200' :
-                deal.status === 2 ? 'bg-amber-100 border-amber-200 hover:bg-amber-200' :
-                deal.status === 5 ? 'bg-red-100 border-red-200 hover:bg-red-200' :
-                deal.status === 20 ? 'bg-blue-100 border-blue-200 hover:bg-blue-200' :
-                'bg-[#EAF3F9] border-[#D0E2EF] hover:bg-[#e0edf6]'
-              ]"
-          >
-            <div class="flex items-start justify-between mb-2">
-              <span class="font-bold text-gray-900 text-base truncate pr-2">{{ deal.user_name || 'User' }}</span>
-              <span class="font-bold text-gray-900 text-base">№{{ deal.id }}</span>
-            </div>
-
-            <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5">
-              <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">на сумму:</span>
-              <span class="font-bold text-gray-900 text-base">{{ formatPrice(deal.price) }} so'm</span>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 mt-auto">
-              <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ deal?.phone || 'N/A' }}</span>
-              <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ getStatusLabel(deal.status) }}</span>
-            </div>
-          </button>
+      <!-- ================== DRAGGABLE CUSTOM SCROLLBAR ================== -->
+      <div
+          v-if="!(pending || stagesPending) && !isCreating && !activeId"
+          v-show="showCustomScroll"
+          class="fixed bottom-6 right-6 lg:right-10 bg-white border border-gray-300 rounded-lg shadow-[0_4px_15px_rgba(0,0,0,0.1)] z-50 h-10 w-[250px] overflow-hidden"
+      >
+        <!-- Scroll Track (Foni) -->
+        <div ref="scrollTrack" class="w-full h-full relative cursor-pointer" @click="handleTrackClick">
+          <!-- Scroll Thumb (Ushlab tortiladigan tugma) -->
+          <div
+              ref="scrollThumb"
+              class="absolute top-1 bottom-1 bg-[#1A3458] rounded cursor-grab active:cursor-grabbing hover:bg-[#2a4165] transition-colors shadow-sm"
+              :style="{ width: thumbWidth + 'px', transform: `translateX(${thumbPosition}px)` }"
+              @mousedown.stop.prevent="startDrag"
+              @touchstart.stop.prevent="startDrag"
+          ></div>
         </div>
       </div>
 
       <!-- ================== O'NG TOMON (MA'LUMOTLAR VA FORMA) ================== -->
-      <div class="flex-1 w-full bg-white border border-gray-200 rounded-xl p-6 shadow-sm relative">
+      <div v-if="isCreating || activeId" class="flex-1 w-full bg-white border border-gray-200 rounded-xl shadow-sm relative h-full flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white z-10 shrink-0">
+          <h2 class="text-xl font-bold text-gray-900">Ma'lumotlar <span v-if="activeId" class="text-gray-400 text-base">#{{ activeId }}</span></h2>
+          <button @click="closeForm" class="text-sm font-medium text-gray-500 hover:text-[#1A3458] transition-colors flex items-center gap-1.5 bg-gray-100 px-3 py-1.5 rounded-lg hover:bg-gray-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Orqaga / Отменить
+          </button>
+        </div>
 
-        <div v-if="isCreating || activeId" class="flex flex-col w-full">
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-bold text-gray-900">Ma'lumotlar <span v-if="activeId" class="text-gray-400 text-base">#{{ activeId }}</span></h2>
-            <button @click="closeForm" class="text-sm text-gray-400 hover:text-red-500 transition-colors">Отменить</button>
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+
+          <!-- XODIMGA BIRIKTIRISH (CUSTOM DROPDOWN) -->
+          <div class="relative">
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">Xodimga biriktirish (Ixtiyoriy)</label>
+            <div @click="isUserOpen = !isUserOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
+              <span class="font-medium tracking-wide truncate pr-2">
+                {{
+                  form.user_id
+                      ? (usersResponse?.data?.find(u => u.id === form.user_id)?.name || usersResponse?.data?.find(u => u.id === form.user_id)?.email || 'Xodim')
+                      : "O'zim (Avtomatik)"
+                }}
+              </span>
+              <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isUserOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+
+            <div v-if="isUserOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
+              <div @click="setUser(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === null ? 'bg-gray-50 font-medium' : ''">O'zim (Avtomatik)</div>
+
+              <div v-for="u in usersResponse?.data || []" :key="u.id" @click="setUser(u.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === u.id ? 'bg-gray-50 font-medium' : ''">
+                {{ u.name || u.email || ('ID: ' + u.id) }}
+              </div>
+            </div>
+
+            <div v-if="isUserOpen" @click="isUserOpen = false" class="fixed inset-0 z-40"></div>
           </div>
 
-          <div class="space-y-6">
+          <!-- 1. MIJOZ QIDIRUV VA MA'LUMOTI -->
+          <div class="flex flex-col gap-3 border-b border-gray-100 pb-6">
+            <div class="relative w-full" v-if="isCreating && !selectedCustomer">
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Qidiruv (Mijoz ism yoki telefon raqami)</label>
+              <div class="relative">
+                <input type="text" v-model="customerQuery" @input="searchCustomers" placeholder="Mijozni qidirish..."
+                       class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
+                <svg v-if="isCustomerSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+              </div>
 
-            <!-- XODIMGA BIRIKTIRISH (CUSTOM DROPDOWN) -->
+              <div v-if="customerQuery && customerSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
+                <div v-if="customerSearchResults.length === 0 && !isCustomerSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
+                <button v-for="cust in customerSearchResults" :key="cust.id" @click="selectCustomer(cust)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition text-sm flex justify-between items-center">
+                  <span class="font-medium text-gray-800">{{ cust.name }}</span>
+                  <span class="text-gray-500 text-xs">{{ cust.phone }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tanlangan Mijoz Ma'lumotlari -->
+            <div v-if="selectedCustomer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Ism Familiya</label>
+                <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm flex justify-between items-center text-gray-900">
+                  <span class="font-medium">{{ selectedCustomer.name }}</span>
+                  <button v-if="isCreating" @click="selectedCustomer = null" class="text-xs text-[#1A3458] hover:underline">Изменить</button>
+                  <span v-else class="text-xs text-green-600">Готово</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Telefon raqam</label>
+                <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
+                  <span class="font-medium">{{ selectedCustomer.phone }}</span>
+                </div>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Shahar / Manzil</label>
+                <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
+                  <span class="font-medium">{{ selectedCustomer.address || 'Kiritilmagan' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. MAHSULOT QIDIRUV VA RO'YXATI -->
+          <div class="flex flex-col gap-4 border-b border-gray-100 pb-6">
+            <div class="relative w-full" v-if="isCreating">
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot qo'shish (UID, Nomi, Modeli)</label>
+              <div class="relative">
+                <input type="text" v-model="productQuery" @input="searchProducts" placeholder="Mahsulot qidirish..."
+                       class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
+                <svg v-if="isProductSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+              </div>
+
+              <div v-if="productQuery && productSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
+                <div v-if="productSearchResults.length === 0 && !isProductSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
+                <button v-for="prod in productSearchResults" :key="prod.id" @click="addProduct(prod)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition flex gap-3 items-center">
+
+                  <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-10 h-10 object-cover rounded bg-gray-100" />
+                  <div v-else class="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 text-xs">img</div>
+
+                  <div class="flex-1 min-w-0">
+                    <div class="font-medium text-gray-800 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</div>
+                    <div class="text-gray-400 text-[11px]">ID {{ prod.uid || prod.id }}</div>
+                  </div>
+                  <span class="text-[#1A3458] font-bold text-sm shrink-0">{{ formatPrice(prod.price) }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tanlangan Mahsulotlar Ro'yxati -->
+            <div v-if="selectedProducts.length > 0" class="flex flex-col gap-3">
+              <div v-for="(prod, idx) in selectedProducts" :key="idx" class="w-full border border-gray-200 rounded-lg p-3 flex gap-4 items-center bg-gray-50 relative group">
+                <button v-if="isCreating" @click="removeProduct(idx)" class="absolute -top-2 -right-2 bg-red-100 text-red-600 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow hover:bg-red-200">✕</button>
+
+                <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-16 h-16 object-cover rounded bg-white shadow-sm shrink-0" />
+                <div v-else class="w-16 h-16 bg-white shadow-sm rounded flex items-center justify-center text-gray-400 text-xs shrink-0">img</div>
+
+                <div class="flex-1 min-w-0 flex flex-col justify-center">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-gray-900 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</span>
+                    <span v-if="prod.discount_percent" class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0">-{{prod.discount_percent}}%</span>
+                  </div>
+                  <span class="text-gray-400 text-[11px] mt-0.5">ID {{ prod.uid || prod.id }}</span>
+                </div>
+
+                <div class="text-right flex flex-col justify-center shrink-0">
+                  <span class="text-gray-400 text-[10px] uppercase tracking-wide">MAXSULOT NARXI</span>
+                  <span v-if="prod.old_price" class="text-gray-400 text-xs line-through">{{ formatPrice(prod.old_price) }}</span>
+                  <span class="font-bold text-gray-900 text-sm">{{ formatPrice(prod.price) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. HOLAT (STATUS TOGGLE) -->
+          <div class="flex flex-col gap-2 border-b border-gray-100 pb-6">
+            <label class="block text-xs font-medium text-gray-500 mb-1">Buyurtma holati</label>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <button @click="(form.status = 1)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 1 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                Jarayonda
+                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 1 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                  <svg v-if="form.status === 1" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+              </button>
+              <button @click="(form.status = 20)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 20 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                Yetkazib berildi
+                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 20 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                  <svg v-if="form.status === 20" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+              </button>
+              <button @click="(form.status = 5)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 5 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                Bekor qilindi
+                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 5 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                  <svg v-if="form.status === 5" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+              </button>
+              <button @click="(form.status = 2)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 2 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                Не дозвон
+                <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 2 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                  <svg v-if="form.status === 2" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. TOTAL VA CHEGIRMA -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Jami Narx -->
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Narxi, so'm</label>
+              <div class="w-full px-4 py-2.5 border-2 border-[#1A3458] rounded-md text-sm text-[#1A3458] font-bold flex justify-between items-center bg-white shadow-[0_0_0_2px_rgba(26,52,88,0.1)]">
+                <span>{{ formatPrice(calculatedTotal) }}</span>
+                <span class="text-xs text-[#1A3458] font-medium">Готово</span>
+              </div>
+            </div>
+
+            <!-- Chegirma -->
             <div class="relative">
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Xodimga biriktirish (Ixtiyoriy)</label>
-              <div @click="(isCreating || activeId) && (isUserOpen = !isUserOpen)" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Chegirma</label>
+              <div @click="isDiscountOpen = !isDiscountOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
                 <span class="font-medium tracking-wide truncate pr-2">
                   {{
-                    form.user_id
-                        ? (usersResponse?.data?.find(u => u.id === form.user_id)?.name || usersResponse?.data?.find(u => u.id === form.user_id)?.email || 'Xodim')
-                        : "O'zim (Avtomatik)"
+                    form.discount_id
+                        ? (discountsResponse?.data?.find(d => d.id === form.discount_id)?.name_uz || 'Chegirma')
+                        : 'Chegirmasiz'
                   }}
                 </span>
-                <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isUserOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isDiscountOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
               </div>
 
-              <div v-if="isUserOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-                <div @click="setUser(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === null ? 'bg-gray-50 font-medium' : ''">O'zim (Avtomatik)</div>
+              <div v-if="isDiscountOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
+                <div @click="setDiscount(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Chegirmasiz</div>
 
-                <div v-for="u in usersResponse?.data || []" :key="u.id" @click="setUser(u.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === u.id ? 'bg-gray-50 font-medium' : ''">
-                  {{ u.name || u.email || ('ID: ' + u.id) }}
+                <div v-for="d in discountsResponse?.data || []" :key="d.id" @click="setDiscount(d.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === d.id ? 'bg-gray-50 font-medium' : ''">
+                  {{ d.name_uz || d.name_ru }} ({{ d.value }}{{ d.value_type === 'percent' ? '%' : ' UZS' }})
                 </div>
               </div>
 
-              <div v-if="isUserOpen" @click="isUserOpen = false" class="fixed inset-0 z-40"></div>
+              <div v-if="isDiscountOpen" @click="isDiscountOpen = false" class="fixed inset-0 z-40"></div>
             </div>
-
-            <!-- 1. MIJOZ QIDIRUV VA MA'LUMOTI -->
-            <div class="flex flex-col gap-3 border-b border-gray-100 pb-6">
-              <div class="relative w-full" v-if="isCreating && !selectedCustomer">
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Qidiruv (Mijoz ism yoki telefon raqami)</label>
-                <div class="relative">
-                  <input type="text" v-model="customerQuery" @input="searchCustomers" placeholder="Mijozni qidirish..."
-                         class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
-                  <svg v-if="isCustomerSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                </div>
-
-                <!-- Customer Search Dropdown -->
-                <div v-if="customerQuery && customerSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
-                  <div v-if="customerSearchResults.length === 0 && !isCustomerSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
-                  <button v-for="cust in customerSearchResults" :key="cust.id" @click="selectCustomer(cust)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition text-sm flex justify-between items-center">
-                    <span class="font-medium text-gray-800">{{ cust.name }}</span>
-                    <span class="text-gray-500 text-xs">{{ cust.phone }}</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Tanlangan Mijoz Ma'lumotlari -->
-              <div v-if="selectedCustomer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Ism Familiya</label>
-                  <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm flex justify-between items-center text-gray-900">
-                    <span class="font-medium">{{ selectedCustomer.name }}</span>
-                    <button v-if="isCreating" @click="selectedCustomer = null" class="text-xs text-[#1A3458] hover:underline">Изменить</button>
-                    <span v-else class="text-xs text-green-600">Готово</span>
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Telefon raqam</label>
-                  <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
-                    <span class="font-medium">{{ selectedCustomer.phone }}</span>
-                  </div>
-                </div>
-                <div class="md:col-span-2">
-                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Shahar / Manzil</label>
-                  <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
-                    <span class="font-medium">{{ selectedCustomer.address || 'Kiritilmagan' }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 2. MAHSULOT QIDIRUV VA RO'YXATI -->
-            <div class="flex flex-col gap-4 border-b border-gray-100 pb-6">
-              <div class="relative w-full" v-if="isCreating">
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot qo'shish (UID, Nomi, Modeli)</label>
-                <div class="relative">
-                  <input type="text" v-model="productQuery" @input="searchProducts" placeholder="Mahsulot qidirish..."
-                         class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
-                  <svg v-if="isProductSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                </div>
-
-                <!-- Product Search Dropdown -->
-                <div v-if="productQuery && productSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
-                  <div v-if="productSearchResults.length === 0 && !isProductSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
-                  <button v-for="prod in productSearchResults" :key="prod.id" @click="addProduct(prod)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition flex gap-3 items-center">
-
-                    <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-10 h-10 object-cover rounded bg-gray-100" />
-                    <div v-else class="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 text-xs">img</div>
-
-                    <div class="flex-1 min-w-0">
-                      <div class="font-medium text-gray-800 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</div>
-                      <div class="text-gray-400 text-[11px]">ID {{ prod.uid || prod.id }}</div>
-                    </div>
-                    <span class="text-[#1A3458] font-bold text-sm shrink-0">{{ formatPrice(prod.price) }} so'm</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Tanlangan Mahsulotlar Ro'yxati -->
-              <div v-if="selectedProducts.length > 0" class="flex flex-col gap-3">
-                <div v-for="(prod, idx) in selectedProducts" :key="idx" class="w-full border border-gray-200 rounded-lg p-3 flex gap-4 items-center bg-gray-50 relative group">
-                  <button v-if="isCreating" @click="removeProduct(idx)" class="absolute -top-2 -right-2 bg-red-100 text-red-600 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow hover:bg-red-200">✕</button>
-
-                  <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-16 h-16 object-cover rounded bg-white shadow-sm shrink-0" />
-                  <div v-else class="w-16 h-16 bg-white shadow-sm rounded flex items-center justify-center text-gray-400 text-xs shrink-0">img</div>
-
-                  <div class="flex-1 min-w-0 flex flex-col justify-center">
-                    <div class="flex items-center gap-2">
-                      <span class="font-bold text-gray-900 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</span>
-                      <span v-if="prod.discount_percent" class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0">-{{prod.discount_percent}}%</span>
-                    </div>
-                    <span class="text-gray-400 text-[11px] mt-0.5">ID {{ prod.uid || prod.id }}</span>
-                  </div>
-
-                  <div class="text-right flex flex-col justify-center shrink-0">
-                    <span class="text-gray-400 text-[10px] uppercase tracking-wide">MAXSULOT NARXI</span>
-                    <span v-if="prod.old_price" class="text-gray-400 text-xs line-through">{{ formatPrice(prod.old_price) }} so'm</span>
-                    <span class="font-bold text-gray-900 text-sm">{{ formatPrice(prod.price) }} so'm</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- 3. HOLAT (STATUS TOGGLE) -->
-            <div class="flex flex-col gap-2 border-b border-gray-100 pb-6">
-              <label class="block text-xs font-medium text-gray-500 mb-1">Buyurtma holati</label>
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-                <button @click="(isCreating || activeId) && (form.status = 1)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 1 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Jarayonda
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 1 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 1" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-                <button @click="(isCreating || activeId) && (form.status = 20)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 20 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Yetkazib berildi
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 20 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 20" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-                <button @click="(isCreating || activeId) && (form.status = 5)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 5 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Bekor qilindi
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 5 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 5" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-                <button @click="(isCreating || activeId) && (form.status = 2)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 2 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Не дозвон
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 2 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 2" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <!-- 4. TOTAL VA CHEGIRMA -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- Jami Narx -->
-              <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Narxi, so'm</label>
-                <div class="w-full px-4 py-2.5 border-2 border-[#1A3458] rounded-md text-sm text-[#1A3458] font-bold flex justify-between items-center bg-white shadow-[0_0_0_2px_rgba(26,52,88,0.1)]">
-                  <span>{{ formatPrice(calculatedTotal) }} so'm</span>
-                  <span class="text-xs text-[#1A3458] font-medium">Готово</span>
-                </div>
-              </div>
-
-              <!-- Chegirma -->
-              <div class="relative">
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Chegirma</label>
-                <div @click="(isCreating || activeId) && (isDiscountOpen = !isDiscountOpen)" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
-                  <span class="font-medium tracking-wide truncate pr-2">
-                    {{
-                      form.discount_id
-                          ? (discountsResponse?.data?.find(d => d.id === form.discount_id)?.name_uz || 'Chegirma')
-                          : 'Chegirmasiz'
-                    }}
-                  </span>
-                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isDiscountOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-
-                <div v-if="isDiscountOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-                  <div @click="setDiscount(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Chegirmasiz</div>
-
-                  <div v-for="d in discountsResponse?.data || []" :key="d.id" @click="setDiscount(d.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === d.id ? 'bg-gray-50 font-medium' : ''">
-                    {{ d.name_uz || d.name_ru }} ({{ d.value }}{{ d.value_type === 'percent' ? '%' : ' UZS' }})
-                  </div>
-                </div>
-
-                <div v-if="isDiscountOpen" @click="isDiscountOpen = false" class="fixed inset-0 z-40"></div>
-              </div>
-            </div>
-
-            <!-- ACTION BUTTONS -->
-            <div class="pt-6 flex flex-col md:flex-row gap-3">
-              <button v-if="isCreating || activeId" type="button" @click="submitData" :disabled="isLoading || !selectedCustomer || selectedProducts.length === 0" class="bg-[#1A3458] text-white px-6 py-2.5 rounded-md shadow-sm hover:bg-[#2a4165] transition font-medium flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer flex-1 md:flex-none">
-                <span>Сохранить сделку</span>
-                <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              </button>
-
-              <template v-if="!isCreating && activeId">
-                <button type="button" @click="handleAction('delete')" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
-                  Удалить сделку
-                </button>
-              </template>
-            </div>
-
           </div>
-        </div>
 
-        <!-- Bosh sahifa kutilmasi (Mijoz tanlanmagan) -->
-        <div v-if="!isCreating && !activeId" class="flex flex-col items-center justify-center py-20 text-gray-400">
-          <svg class="w-16 h-16 mb-4 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-          <p class="text-sm">Bitim tafsilotlarini ko'rish uchun chapdagi ro'yxatdan tanlang<br>yoki yangi bitim yarating.</p>
-        </div>
+          <!-- ACTION BUTTONS -->
+          <div class="pt-6 flex flex-col md:flex-row gap-3">
+            <button type="button" @click="submitData" :disabled="isLoading || !selectedCustomer || selectedProducts.length === 0" class="bg-[#1A3458] text-white px-6 py-2.5 rounded-md shadow-sm hover:bg-[#2a4165] transition font-medium flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer flex-1 md:flex-none">
+              <span>Сохранить сделку</span>
+              <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            </button>
 
+            <template v-if="!isCreating && activeId">
+              <button type="button" @click="handleAction('delete')" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
+                Удалить сделку
+              </button>
+            </template>
+          </div>
+
+        </div>
       </div>
-    </div>
 
+    </div>
   </div>
 </template>
 
 <script setup>
 definePageMeta({ middleware: 'auth' })
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const csrfToken = useCookie('XSRF-TOKEN').value
 
-
+// API chaqiruvlari (Stages qo'shildi)
+const { data: stagesResponse, pending: stagesPending } = await useFetch(`${baseUrl}/api/settings/list/stages/1?sort_column=sort&sort_type=asc`, {
+  server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
+})
 const { data: dealsResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/deals/1?sort_column=id&sort_type=desc&tjoin[0]=customers&tjoin[1]=users`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
@@ -308,13 +352,159 @@ const activeId = ref(null)
 const isLoading = ref(false)
 const isDiscountOpen = ref(false)
 
+// ========= STAGE_ID BO'YICHA GROUP QILISH VA HISOBLASH =========
+const stagesWithDeals = computed(() => {
+  const stages = stagesResponse.value?.data || []
+  const deals = dealsResponse.value?.data || []
+
+  return stages.map(stage => {
+    const stageDeals = deals.filter(d => d.stage_id === stage.id)
+    const totalSum = stageDeals.reduce((sum, d) => sum + (Number(d.price) || 0), 0)
+
+    return {
+      ...stage,
+      deals: stageDeals,
+      count: stageDeals.length,
+      totalSum: totalSum
+    }
+  })
+})
+
+// ========= DRAGGABLE SCROLL MANTIG'I =========
+const boardContainer = ref(null)
+const scrollTrack = ref(null)
+const scrollThumb = ref(null)
+
+const showCustomScroll = ref(false)
+const thumbWidth = ref(50)
+const thumbPosition = ref(0)
+let isDragging = false
+let startX = 0
+let scrollLeftStart = 0
+
+// Har safar doska harakatlanganda qora tugma o'rnini hisoblash
+const updateThumbPosition = () => {
+  if (!boardContainer.value) return
+  const board = boardContainer.value
+
+  const maxScroll = board.scrollWidth - board.clientWidth
+
+  if (maxScroll <= 0) {
+    showCustomScroll.value = false
+    return
+  }
+
+  showCustomScroll.value = true
+
+  // Quti ekranda paydo bo'lishini (DOM yangilanishini) kutamiz
+  nextTick(() => {
+    if (!scrollTrack.value) return
+    const track = scrollTrack.value
+
+    // Tugma kengligi qancha qismni qoplaganiga qarab hisoblanadi
+    const ratio = board.clientWidth / board.scrollWidth
+    thumbWidth.value = Math.max(30, track.clientWidth * ratio)
+
+    // Tugma o'rni hisobi
+    const scrollRatio = board.scrollLeft / maxScroll
+    const maxThumbPosition = track.clientWidth - thumbWidth.value
+    thumbPosition.value = scrollRatio * maxThumbPosition
+  })
+}
+
+// Data API'dan yuklanganda scrollni avtomat hisoblash
+watch(stagesWithDeals, () => {
+  nextTick(() => {
+    setTimeout(updateThumbPosition, 300)
+  })
+}, { deep: true })
+
+
+// Drag & Drop hodisalari
+const startDrag = (e) => {
+  isDragging = true
+  startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX
+  scrollLeftStart = boardContainer.value.scrollLeft
+
+  document.addEventListener('mousemove', onDrag)
+  document.addEventListener('mouseup', stopDrag)
+  document.addEventListener('touchmove', onDrag, { passive: false })
+  document.addEventListener('touchend', stopDrag)
+}
+
+const onDrag = (e) => {
+  if (!isDragging || !boardContainer.value || !scrollTrack.value) return
+  e.preventDefault()
+
+  const currentX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX
+  const deltaX = currentX - startX
+
+  const track = scrollTrack.value
+  const board = boardContainer.value
+
+  const maxThumbPosition = track.clientWidth - thumbWidth.value
+  const maxScroll = board.scrollWidth - board.clientWidth
+
+  // Delta qancha pikselli surilish ekanligini scroll qismiga hisoblab o'tkazamiz
+  const scrollRatio = deltaX / maxThumbPosition
+  board.scrollLeft = scrollLeftStart + (scrollRatio * maxScroll)
+  updateThumbPosition() // tortish jarayonida qora tugmani vizual yangilash
+}
+
+const stopDrag = () => {
+  isDragging = false
+  document.removeEventListener('mousemove', onDrag)
+  document.removeEventListener('mouseup', stopDrag)
+  document.removeEventListener('touchmove', onDrag)
+  document.removeEventListener('touchend', stopDrag)
+}
+
+// Fonga bosganda sakrash
+const handleTrackClick = (e) => {
+  if (e.target === scrollThumb.value) return
+
+  const track = scrollTrack.value
+  const board = boardContainer.value
+  const clickX = e.offsetX
+  const maxThumbPosition = track.clientWidth - thumbWidth.value
+  const maxScroll = board.scrollWidth - board.clientWidth
+
+  let targetThumbPos = clickX - (thumbWidth.value / 2)
+  if (targetThumbPos < 0) targetThumbPos = 0
+  if (targetThumbPos > maxThumbPosition) targetThumbPos = maxThumbPosition
+
+  const scrollRatio = targetThumbPos / maxThumbPosition
+  board.scrollTo({
+    left: scrollRatio * maxScroll,
+    behavior: 'smooth'
+  })
+}
+
+// Eventlarni ro'yxatdan o'tkazish
+onMounted(() => {
+  if (boardContainer.value) {
+    boardContainer.value.addEventListener('scroll', updateThumbPosition)
+    window.addEventListener('resize', updateThumbPosition)
+  }
+})
+
+onUnmounted(() => {
+  if (boardContainer.value) {
+    boardContainer.value.removeEventListener('scroll', updateThumbPosition)
+    window.removeEventListener('resize', updateThumbPosition)
+  }
+})
+// ==============================================
+
+
 const getStatusLabel = (s) => {
   const map = { 1: 'Jarayonda', 20: 'Yetkazib berildi', 5: 'Bekor qilindi', 2: 'Не дозвон' }
   return map[s] || s || 'Noma\'lum'
 }
 
 const formatPrice = (p) => {
-  return p
+  if (!p) return '0'
+  return Number(p).toLocaleString('ru-RU').replace(/,/g, ' ')
 }
 
 const getProductImage = (prod) => {
@@ -446,6 +636,8 @@ const openCreateForm = () => {
 const closeForm = () => {
   isCreating.value = false
   activeId.value = null
+  // Forma yopilgandan so'ng, DOM yangilangach yana scrollni hisoblash
+  nextTick(() => { setTimeout(updateThumbPosition, 100) })
 }
 
 const viewDeal = async (deal) => {
@@ -520,6 +712,7 @@ const submitData = async () => {
     showToast(response?.message || "Muvaffaqiyatli saqlandi!", 4000, 'green')
     closeForm()
     await refresh()
+    nextTick(() => { setTimeout(updateThumbPosition, 500) })
   } catch (error) {
     showToast(error.data?.message || "Saqlashda xatolik yuz berdi", 4000, 'orange')
   } finally {
@@ -539,6 +732,7 @@ const handleAction = async (actionType) => {
     showToast("Muvaffaqiyatli o'chirildi", 4000, 'green')
     closeForm()
     await refresh()
+    nextTick(() => { setTimeout(updateThumbPosition, 500) })
   } catch (error) {
     showToast(error.data?.message || "Xatolik yuz berdi", 4000, 'orange')
   } finally {
@@ -553,3 +747,25 @@ const setUser = (id) => {
   isUserOpen.value = false
 }
 </script>
+
+<style scoped>
+/* Scrollbarni chiroyli qilish */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+.hide-scrollbar::-webkit-scrollbar{
+  display: none;
+}
+.hide-scrollbar{
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>
