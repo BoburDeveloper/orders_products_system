@@ -350,9 +350,17 @@
             </button>
 
             <template v-if="!isCreating && activeId">
-              <button type="button" @click="handleAction('delete')" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
+              <button type="button" @click="isDeleting = true" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
                 Удалить сделку
               </button>
+
+              <DeleteModal
+                  v-if="isDeleting"
+                  @cancel="isDeleting = false"
+                  @confirm="(isHard) => confirmDelete(isHard)"
+                  class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-[80%] md:!left-[30%] !right-auto z-[70]"
+              />
+
             </template>
           </div>
 
@@ -368,9 +376,18 @@ definePageMeta({ middleware: 'auth' })
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import Sortable from 'sortablejs'
 
+
+import DeleteModal from '~/components/DeleteModal.vue'
+
+const isDeleting = ref(false)
+
+const isHardDelete = ref(false)
+
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const csrfToken = useCookie('XSRF-TOKEN').value
+
+const page = 'deals'
 
 const isUpdatingDeal = ref(false)
 
@@ -877,19 +894,25 @@ const submitData = async () => {
   }
 }
 
-const handleAction = async (actionType) => {
-  if (!confirm("Haqiqatan ham o'chirmoqchimisiz?")) return
+const confirmDelete = async (isHardDelete) => {
   isLoading.value = true
   try {
-    await $fetch(`${baseUrl}/api/settings/delete/deals/${activeId.value}`, {
-      method: 'DELETE',
+    const url = isHardDelete
+        ? `${baseUrl}/api/settings/delete/${page}/${activeId.value}`
+        : `${baseUrl}/api/settings/deactivate/${page}/${activeId.value}`
+
+    const method = isHardDelete ? 'DELETE' : 'PATCH'
+    const response = await $fetch(url, {
+      method: method,
       credentials: 'include',
       headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
     })
-    showToast("Muvaffaqiyatli o'chirildi", 4000, 'green')
+
+    const actionText = isHardDelete ? 'butunlay o\'chirildi' : 'deaktivate qilindi'
+    showToast(response?.message || actionText, 4000, 'green')
+    isDeleting.value = false
     closeForm()
     await refresh()
-    nextTick(() => { setTimeout(updateThumbPosition, 500) })
   } catch (error) {
     showToast(error.data?.message || "Xatolik yuz berdi", 4000, 'orange')
   } finally {
