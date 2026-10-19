@@ -356,7 +356,7 @@
                   v-if="isDeleting"
                   @cancel="isDeleting = false"
                   @confirm="(isHard) => confirmDelete(isHard)"
-                  class="!fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !mt-[5vh] !w-[100vw] !h-[100vh] !bg-black/50 !z-[9999] !flex !items-center !justify-center"
+                  class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-[90%] md:!left-[40%] !right-auto z-[70]"
               />
 
             </template>
@@ -651,7 +651,7 @@ onUnmounted(() => {
 })
 
 const getStatusLabel = (s) => {
-  const map = { 1: 'Jarayonda', 20: 'Yetkazib berildi', 5: 'Bekor qilindi' }
+  const map = { 1: 'Jarayonda', 20: 'Yetkazib berildi', 5: 'Bekor qilindi', 0: 'Nofaol' }
   return map[s] || s || 'Noma\'lum'
 }
 
