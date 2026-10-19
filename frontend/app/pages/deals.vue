@@ -50,7 +50,6 @@
               </div>
               <div class="flex-[1.5] bg-white border border-gray-200 rounded p-2 flex flex-col min-w-0">
                 <span class="text-[10px] text-gray-500 uppercase truncate">на сумму:</span>
-                <!-- truncate olib tashlandi va uzunlik sharti qo'shildi -->
                 <span class="font-bold text-gray-900 text-sm whitespace-nowrap">
                   {{ formatPrice(stage.totalSum).length > 15 ? formatPrice(stage.totalSum).slice(0, 15) + '...' : formatPrice(stage.totalSum) }}
                 </span>
@@ -156,7 +155,7 @@
 
           <!-- 1. MIJOZ QIDIRUV VA MA'LUMOTI -->
           <div class="flex flex-col gap-3 border-b border-gray-100 pb-6">
-            <div class="relative w-full" v-if="isCreating && !selectedCustomer">
+            <div class="relative w-full" v-if="!selectedCustomer">
               <label class="block text-xs font-medium text-gray-500 mb-1.5">Qidiruv (Mijoz ism yoki telefon raqami)</label>
               <div class="relative">
                 <input type="text" v-model="customerQuery" @input="searchCustomers" placeholder="Mijozni qidirish..."
@@ -179,8 +178,7 @@
                 <label class="block text-xs font-medium text-gray-500 mb-1.5">Ism Familiya</label>
                 <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm flex justify-between items-center text-gray-900">
                   <span class="font-medium">{{ selectedCustomer.name }}</span>
-                  <button v-if="isCreating" @click="selectedCustomer = null" class="text-xs text-[#1A3458] hover:underline">Изменить</button>
-                  <span v-else class="text-xs text-green-600">Готово</span>
+                  <button @click="selectedCustomer = null" class="text-xs text-[#1A3458] hover:underline">Изменить</button>
                 </div>
               </div>
               <div>
@@ -200,7 +198,7 @@
 
           <!-- 2. MAHSULOT QIDIRUV VA RO'YXATI -->
           <div class="flex flex-col gap-4 border-b border-gray-100 pb-6">
-            <div class="relative w-full" v-if="isCreating">
+            <div class="relative w-full">
               <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot qo'shish (UID, Nomi, Modeli)</label>
               <div class="relative">
                 <input type="text" v-model="productQuery" @input="searchProducts" placeholder="Mahsulot qidirish..."
@@ -227,7 +225,7 @@
             <!-- Tanlangan Mahsulotlar Ro'yxati -->
             <div v-if="selectedProducts.length > 0" class="flex flex-col gap-3">
               <div v-for="(prod, idx) in selectedProducts" :key="idx" class="w-full border border-gray-200 rounded-lg p-3 flex gap-4 items-center bg-gray-50 relative group">
-                <button v-if="isCreating" @click="removeProduct(idx)" class="absolute -top-2 -right-2 bg-red-100 text-red-600 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow hover:bg-red-200">✕</button>
+                <button @click="removeProduct(idx, prod)" class="absolute -top-2 -right-2 bg-red-100 text-red-600 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow hover:bg-red-200">✕</button>
 
                 <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-16 h-16 object-cover rounded bg-white shadow-sm shrink-0" />
                 <div v-else class="w-16 h-16 bg-white shadow-sm rounded flex items-center justify-center text-gray-400 text-xs shrink-0">img</div>
@@ -358,7 +356,7 @@
                   v-if="isDeleting"
                   @cancel="isDeleting = false"
                   @confirm="(isHard) => confirmDelete(isHard)"
-                  class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-[80%] md:!left-[30%] !right-auto z-[70]"
+                  class="!fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !mt-[5vh] !w-[100vw] !h-[100vh] !bg-black/50 !z-[9999] !flex !items-center !justify-center"
               />
 
             </template>
@@ -375,12 +373,9 @@
 definePageMeta({ middleware: 'auth' })
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import Sortable from 'sortablejs'
-
-
 import DeleteModal from '~/components/DeleteModal.vue'
 
 const isDeleting = ref(false)
-
 const isHardDelete = ref(false)
 
 const { baseUrl } = useAuth()
@@ -696,6 +691,7 @@ const form = reactive({
 
 const selectedCustomer = ref(null)
 const selectedProducts = ref([])
+const deletedProductOrderIds = ref([]) // <--- Yangi: O'chirilgan productlarning order ID larini saqlaydi
 
 const setDiscount = (id) => {
   form.discount_id = id
@@ -767,7 +763,11 @@ const addProduct = (prod) => {
   productSearchResults.value = null
 }
 
-const removeProduct = (idx) => {
+const removeProduct = (idx, prod) => {
+  // Agar prod da order_id bo'lsa (ya'ni u oldin bazadan kelgan bo'lsa), uning ID sini saqlab qo'yamiz
+  if (prod.order_id) {
+    deletedProductOrderIds.value.push(prod.order_id)
+  }
   selectedProducts.value.splice(idx, 1)
 }
 
@@ -794,6 +794,7 @@ const resetForm = () => {
   form.user_id = null
   selectedCustomer.value = null
   selectedProducts.value = []
+  deletedProductOrderIds.value = [] // <--- Form yopilganda tozalanadi
   customerQuery.value = ''
   customerSearchResults.value = null
   productQuery.value = ''
@@ -835,6 +836,7 @@ const viewDeal = async (deal) => {
         const prod = o.product || {}
         return {
           ...prod,
+          order_id: o.id, // <--- Order jadvalidagi ID si saqlab qolinadi
           main_image: o.main_image || prod.main_image || null
         }
       }).filter(Boolean)
@@ -867,6 +869,19 @@ const submitData = async () => {
 
   try {
     let response;
+
+    // 1. Agar Tahrirlash (Edit) rejimida bo'lsak va o'chirilgan productlar bo'lsa, avval ularni bazadan o'chiramiz
+    if (activeId.value && deletedProductOrderIds.value.length > 0) {
+      for (const orderId of deletedProductOrderIds.value) {
+        await $fetch(`${baseUrl}/api/settings/delete/orders/${orderId}`, {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
+        }).catch(err => console.error("Orderni o'chirishda xatolik:", err));
+      }
+    }
+
+    // 2. Asosiy so'rov (Deals ni va unga tegishli qolgan ma'lumotlarni yangilash yoki yaratish)
     if (activeId.value) {
       response = await $fetch(`${baseUrl}/api/settings/update/deals/${activeId.value}?mtable=orders`, {
         method: 'PATCH',
@@ -894,29 +909,33 @@ const submitData = async () => {
   }
 }
 
-const confirmDelete = async (isHardDelete) => {
-  isLoading.value = true
+const confirmDelete = async (isHard) => {
+  if (!activeId.value) return;
+
+  const isHardDelete = isHard === true;
+  isLoading.value = true;
   try {
     const url = isHardDelete
         ? `${baseUrl}/api/settings/delete/${page}/${activeId.value}`
-        : `${baseUrl}/api/settings/deactivate/${page}/${activeId.value}`
+        : `${baseUrl}/api/settings/deactivate/${page}/${activeId.value}`;
 
-    const method = isHardDelete ? 'DELETE' : 'PATCH'
+    const method = isHardDelete ? 'DELETE' : 'PATCH';
     const response = await $fetch(url, {
       method: method,
       credentials: 'include',
       headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
-    })
+    });
 
-    const actionText = isHardDelete ? 'butunlay o\'chirildi' : 'deaktivate qilindi'
-    showToast(response?.message || actionText, 4000, 'green')
-    isDeleting.value = false
-    closeForm()
-    await refresh()
+    const actionText = isHardDelete ? 'butunlay o\'chirildi' : 'deaktiv qilindi';
+    showToast(response?.message || `Bitim ${actionText}!`, 4000, 'green');
+
+    isDeleting.value = false;
+    closeForm();
+    await refresh();
   } catch (error) {
-    showToast(error.data?.message || "Xatolik yuz berdi", 4000, 'orange')
+    showToast(error.data?.message || "Xatolik yuz berdi", 4000, 'orange');
   } finally {
-    isLoading.value = false
+    isLoading.value = false;
   }
 }
 

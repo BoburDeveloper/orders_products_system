@@ -244,6 +244,10 @@ class DBHelperService {
                         $result = $model->create($request_data);
                     } elseif($method=='update') {
                         $model = $modelClass::where(['deal_id'=>$data->id, 'customer_id'=>$data->customer_id, 'product_id'=>$value])->first();
+                        if(empty($model)) {
+                            $model = new $modelClass;
+                            $result = $model->create($request_data);
+                        }
                         $result = $model->update($request_data);
                     } elseif ($method=='delete') {
                         $model = $modelClass::where(['deal_id'=>$data->id, 'customer_id'=>$data->customer_id, 'product_id'=>$value])->first();

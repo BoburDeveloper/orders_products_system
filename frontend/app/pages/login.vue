@@ -44,7 +44,7 @@
         </div>
 
         <!-- Xatolik chiqadigan qizil to'rtburchak blok -->
-        <div v-if="errorMessage" class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm font-medium transition-all">
+        <div v-if="errorMessage" class="text-center text-red-600 px-4 py-3 rounded-lg text-sm font-medium transition-all">
           <b>{{ errorMessage }}</b>
         </div>
 
