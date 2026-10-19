@@ -10,6 +10,15 @@
       </Teleport>
     </ClientOnly>
 
+    <!-- UPDATE LOADER (3 ta nuqta) -->
+    <div v-if="isUpdatingDeal" class="fixed inset-0 bg-white/70 backdrop-blur-[1px] z-[100] flex items-center justify-center transition-opacity duration-300">
+      <div class="flex gap-3 bg-white px-6 py-4 rounded-full shadow-lg border border-gray-100">
+        <div class="w-3.5 h-3.5 rounded-full animate-bounce" style="background-color: #1A3458; animation-delay: 0s;"></div>
+        <div class="w-3.5 h-3.5 rounded-full animate-bounce" style="background-color: #1A3458; animation-delay: 0.15s;"></div>
+        <div class="w-3.5 h-3.5 rounded-full animate-bounce" style="background-color: #1A3458; animation-delay: 0.3s;"></div>
+      </div>
+    </div>
+
     <div class="flex flex-col lg:flex-row gap-6 items-start h-[calc(100vh-140px)] min-h-[600px] relative">
 
       <!-- ================== YUKLANISH HOLATI ================== -->
@@ -39,23 +48,30 @@
                 <span class="text-[10px] text-gray-500 uppercase">сделка:</span>
                 <span class="font-bold text-gray-900 text-sm">{{ stage.count }}</span>
               </div>
-              <div class="flex-[1.5] bg-white border border-gray-200 rounded p-2 flex flex-col">
-                <span class="text-[10px] text-gray-500 uppercase">на сумму:</span>
-                <span class="font-bold text-gray-900 text-sm whitespace-nowrap truncate">{{ formatPrice(stage.totalSum) }}</span>
+              <div class="flex-[1.5] bg-white border border-gray-200 rounded p-2 flex flex-col min-w-0">
+                <span class="text-[10px] text-gray-500 uppercase truncate">на сумму:</span>
+                <!-- truncate olib tashlandi va uzunlik sharti qo'shildi -->
+                <span class="font-bold text-gray-900 text-sm whitespace-nowrap">
+                  {{ formatPrice(stage.totalSum).length > 15 ? formatPrice(stage.totalSum).slice(0, 15) + '...' : formatPrice(stage.totalSum) }}
+                </span>
               </div>
             </div>
           </div>
 
-          <!-- SHU USTUNGA TEGISHLI BITIMLAR RO'YXATI -->
-          <div class="flex flex-col gap-3 overflow-y-auto pr-1 pb-4 h-full custom-scrollbar" @wheel.stop>
-            <div v-if="stage.deals.length === 0" class="text-center text-xs text-gray-400 py-4">
+          <!-- SHU USTUNGA TEGISHLI BITIMLAR RO'YXATI (SORTABLE ZONE) -->
+          <div :data-stage-id="stage.id" class="deal-list-container flex flex-col gap-3 overflow-y-auto pr-1 pb-4 h-full custom-scrollbar" @wheel.stop>
+
+            <div v-if="stage.deals.length === 0" class="text-center text-xs text-gray-400 py-4 empty-placeholder">
               Сделок пока нет
             </div>
 
-            <button
+            <!-- BITIM KARTOCHKASI -->
+            <div
                 v-for="deal in stage.deals"
                 :key="deal.id"
+                :data-deal-id="deal.id"
                 @click="viewDeal(deal)"
+                class="deal-card cursor-pointer"
                 :class="[
                   'w-full flex flex-col p-4 rounded-xl border text-left transition-all shadow-sm shrink-0',
                   activeId === deal.id ? 'ring-2 ring-[#1A3458]' : '',
@@ -63,20 +79,23 @@
                 ]"
             >
               <div class="flex items-start justify-between mb-2">
-                <span class="font-bold text-gray-900 text-base truncate pr-2">{{ deal.user_name || 'User' }}</span>
-                <span class="font-bold text-gray-900 text-base">№{{ deal.id }}</span>
+                <span class="font-bold text-gray-900 text-base truncate pr-2 pointer-events-none">{{ deal.user_name || 'User' }}</span>
+                <span class="font-bold text-gray-900 text-base pointer-events-none">№{{ deal.id }}</span>
               </div>
 
-              <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5">
+              <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5 pointer-events-none">
                 <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">на сумму:</span>
-                <span class="font-bold text-gray-900 text-base whitespace-nowrap truncate">{{ formatPrice(deal.price) }}</span>
+                <span class="font-bold text-gray-900 text-base whitespace-nowrap">
+                 {{ formatPrice(deal.price).length > 15 ? formatPrice(deal.price).slice(0, 15) + '...' : formatPrice(deal.price) }}
+              </span>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 mt-auto">
+              <div class="flex flex-wrap items-center gap-2 mt-auto pointer-events-none">
                 <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ deal?.phone || 'N/A' }}</span>
                 <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ getStatusLabel(deal.status) }}</span>
               </div>
-            </button>
+            </div>
+
           </div>
         </div>
       </div>
@@ -87,15 +106,13 @@
           v-show="showCustomScroll"
           class="fixed bottom-6 right-6 lg:right-10 bg-white border border-gray-300 rounded-lg shadow-[0_4px_15px_rgba(0,0,0,0.1)] z-50 h-10 w-[250px] overflow-hidden"
       >
-        <!-- Scroll Track (Foni) -->
         <div ref="scrollTrack" class="w-full h-full relative cursor-pointer" @click="handleTrackClick">
-          <!-- Scroll Thumb (Ushlab tortiladigan tugma) -->
           <div
               ref="scrollThumb"
               class="absolute top-1 bottom-1 bg-[#1A3458] rounded cursor-grab active:cursor-grabbing hover:bg-[#2a4165] transition-colors shadow-sm"
               :style="{ width: thumbWidth + 'px', transform: `translateX(${thumbPosition}px)` }"
-              @mousedown.stop.prevent="startDrag"
-              @touchstart.stop.prevent="startDrag"
+              @mousedown.stop.prevent="startScrollDrag"
+              @touchstart.stop.prevent="startScrollDrag"
           ></div>
         </div>
       </div>
@@ -303,17 +320,21 @@
                   {{
                     form.discount_id
                         ? (discountsResponse?.data?.find(d => d.id === form.discount_id)?.name_uz || 'Chegirma')
-                        : 'Chegirmasiz'
+                        : 'Tanlang'
                   }}
                 </span>
                 <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isDiscountOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
               </div>
 
               <div v-if="isDiscountOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-                <div @click="setDiscount(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Chegirmasiz</div>
+                <div @click="setDiscount(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang</div>
 
                 <div v-for="d in discountsResponse?.data || []" :key="d.id" @click="setDiscount(d.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === d.id ? 'bg-gray-50 font-medium' : ''">
-                  {{ d.name_uz || d.name_ru }} ({{ d.value }}{{ d.value_type === 'percent' ? '%' : ' UZS' }})
+                  {{ d.name_uz || d.name_ru }}
+                  <span v-if="Number(d.value) > 0">
+                    ({{ d.value }}{{ d.value_type === 'percent' ? '%' : ' UZS' }})
+                  </span>
+
                 </div>
               </div>
 
@@ -345,12 +366,14 @@
 <script setup>
 definePageMeta({ middleware: 'auth' })
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import Sortable from 'sortablejs'
 
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
 const csrfToken = useCookie('XSRF-TOKEN').value
 
-// API chaqiruvlari
+const isUpdatingDeal = ref(false)
+
 const { data: stagesResponse, pending: stagesPending } = await useFetch(`${baseUrl}/api/settings/list/stages/1?sort_column=sort&sort_type=asc`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
@@ -368,7 +391,7 @@ const isCreating = ref(false)
 const activeId = ref(null)
 const isLoading = ref(false)
 const isDiscountOpen = ref(false)
-const isStageOpen = ref(false) // Yangi stage dropdown uchun
+const isStageOpen = ref(false)
 
 // ========= STAGE_ID BO'YICHA GROUP QILISH VA HISOBLASH =========
 const stagesWithDeals = computed(() => {
@@ -396,14 +419,15 @@ const scrollThumb = ref(null)
 const showCustomScroll = ref(false)
 const thumbWidth = ref(50)
 const thumbPosition = ref(0)
-let isDragging = false
+let isScrollDragging = false
 let startX = 0
 let scrollLeftStart = 0
 
 const updateThumbPosition = () => {
-  if (!boardContainer.value) return
-  const board = boardContainer.value
+  if (!boardContainer.value || !scrollTrack.value) return
 
+  const board = boardContainer.value
+  const track = scrollTrack.value
   const maxScroll = board.scrollWidth - board.clientWidth
 
   if (maxScroll <= 0) {
@@ -413,38 +437,44 @@ const updateThumbPosition = () => {
 
   showCustomScroll.value = true
 
-  nextTick(() => {
-    if (!scrollTrack.value) return
-    const track = scrollTrack.value
+  const ratio = board.clientWidth / board.scrollWidth
+  thumbWidth.value = Math.max(30, track.clientWidth * ratio)
 
-    const ratio = board.clientWidth / board.scrollWidth
-    thumbWidth.value = Math.max(30, track.clientWidth * ratio)
-
-    const scrollRatio = board.scrollLeft / maxScroll
-    const maxThumbPosition = track.clientWidth - thumbWidth.value
-    thumbPosition.value = scrollRatio * maxThumbPosition
-  })
+  const scrollRatio = board.scrollLeft / maxScroll
+  const maxThumbPosition = track.clientWidth - thumbWidth.value
+  thumbPosition.value = scrollRatio * maxThumbPosition
 }
 
-watch(stagesWithDeals, () => {
+onMounted(() => {
   nextTick(() => {
-    setTimeout(updateThumbPosition, 300)
+    if (boardContainer.value) {
+      boardContainer.value.addEventListener('scroll', updateThumbPosition)
+      updateThumbPosition()
+    }
   })
-}, { deep: true })
+  window.addEventListener('resize', updateThumbPosition)
+})
 
-const startDrag = (e) => {
-  isDragging = true
+onUnmounted(() => {
+  if (boardContainer.value) {
+    boardContainer.value.removeEventListener('scroll', updateThumbPosition)
+  }
+  window.removeEventListener('resize', updateThumbPosition)
+})
+
+const startScrollDrag = (e) => {
+  isScrollDragging = true
   startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX
   scrollLeftStart = boardContainer.value.scrollLeft
 
-  document.addEventListener('mousemove', onDrag)
-  document.addEventListener('mouseup', stopDrag)
-  document.addEventListener('touchmove', onDrag, { passive: false })
-  document.addEventListener('touchend', stopDrag)
+  document.addEventListener('mousemove', onScrollDrag)
+  document.addEventListener('mouseup', stopScrollDrag)
+  document.addEventListener('touchmove', onScrollDrag, { passive: false })
+  document.addEventListener('touchend', stopScrollDrag)
 }
 
-const onDrag = (e) => {
-  if (!isDragging || !boardContainer.value || !scrollTrack.value) return
+const onScrollDrag = (e) => {
+  if (!isScrollDragging || !boardContainer.value || !scrollTrack.value) return
   e.preventDefault()
 
   const currentX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX
@@ -461,12 +491,12 @@ const onDrag = (e) => {
   updateThumbPosition()
 }
 
-const stopDrag = () => {
-  isDragging = false
-  document.removeEventListener('mousemove', onDrag)
-  document.removeEventListener('mouseup', stopDrag)
-  document.removeEventListener('touchmove', onDrag)
-  document.removeEventListener('touchend', stopDrag)
+const stopScrollDrag = () => {
+  isScrollDragging = false
+  document.removeEventListener('mousemove', onScrollDrag)
+  document.removeEventListener('mouseup', stopScrollDrag)
+  document.removeEventListener('touchmove', onScrollDrag)
+  document.removeEventListener('touchend', stopScrollDrag)
 }
 
 const handleTrackClick = (e) => {
@@ -489,20 +519,124 @@ const handleTrackClick = (e) => {
   })
 }
 
+
+// ========= KANBAN DRAG & DROP MANTIG'I (SORTABLEJS + AUTO-SCROLL) =========
+let sortableInstances = []
+
+const initSortable = () => {
+  sortableInstances.forEach(inst => inst.destroy())
+  sortableInstances = []
+
+  const containers = document.querySelectorAll('.deal-list-container')
+
+  containers.forEach(container => {
+    const inst = Sortable.create(container, {
+      group: 'kanban-deals',
+      animation: 150,
+      ghostClass: 'opacity-40',
+      dragClass: 'rotate-2',
+      delay: 100,
+      delayOnTouchOnly: true,
+
+      // Sortable.js o'zining tayyor silliq avto-scroll mexanizmi
+      scroll: true,
+      scrollSensitivity: 100,
+      scrollSpeed: 20,
+      bubbleScroll: true,
+
+      onEnd: async (evt) => {
+        const itemEl = evt.item
+        const toEl = evt.to
+        const fromEl = evt.from
+
+        if (fromEl === toEl) return
+
+        const dealId = itemEl.getAttribute('data-deal-id')
+        const newStageId = toEl.getAttribute('data-stage-id')
+
+        if (dealId && newStageId) {
+          await updateDealStage(dealId, newStageId)
+        }
+      }
+    })
+    sortableInstances.push(inst)
+  })
+}
+
+const updateDealStage = async (dealId, newStageId) => {
+  isUpdatingDeal.value = true
+
+  try {
+    const viewRes = await $fetch(`${baseUrl}/api/settings/view/deals/${dealId}?relation[0]=orders`, {
+      credentials: 'include',
+      headers: { 'Accept': 'application/json' }
+    })
+
+    const d = viewRes.data || {}
+
+    let productIds = []
+    if (d.products) {
+      productIds = d.products.map(p => p.id)
+    } else if (d.orders) {
+      productIds = d.orders.map(o => o.product_id || (o.product && o.product.id)).filter(Boolean)
+    }
+
+    const payload = {
+      customer_id: d.customer_id,
+      product_ids: productIds,
+      discount_id: d.discount_id !== undefined ? d.discount_id : null,
+      price: d.price,
+      status: d.status,
+      user_id: d.user_id,
+      stage_id: Number(newStageId)
+    }
+
+    const response = await $fetch(`${baseUrl}/api/settings/update/deals/${dealId}?mtable=orders`, {
+      method: 'PATCH',
+      body: payload,
+      credentials: 'include',
+      headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
+    })
+
+    showToast(response?.message || "Bitim bosqichi muvaffaqiyatli o'zgartirildi!", 4000, 'green')
+    await refresh()
+  } catch (error) {
+    const status = error.response?.status || error.statusCode
+    if (status === 422 && error.data?.errors) {
+      const firstKey = Object.keys(error.data.errors)[0]
+      showToast(`Xatolik: ${error.data.errors[firstKey][0]}`, 4000, 'orange')
+    } else {
+      showToast("Xatolik yuz berdi. Sahifani yangilang.", 4000, 'orange')
+    }
+    await refresh()
+  } finally {
+    isUpdatingDeal.value = false
+  }
+}
+
+watch(stagesWithDeals, () => {
+  nextTick(() => {
+    setTimeout(updateThumbPosition, 300)
+    initSortable()
+  })
+}, { deep: true })
+
 onMounted(() => {
   if (boardContainer.value) {
     boardContainer.value.addEventListener('scroll', updateThumbPosition)
-    window.addEventListener('resize', updateThumbPosition)
   }
+  nextTick(() => {
+    initSortable()
+  })
 })
 
 onUnmounted(() => {
   if (boardContainer.value) {
     boardContainer.value.removeEventListener('scroll', updateThumbPosition)
-    window.removeEventListener('resize', updateThumbPosition)
   }
+  window.removeEventListener('resize', updateThumbPosition)
+  sortableInstances.forEach(inst => inst.destroy())
 })
-// ==============================================
 
 const getStatusLabel = (s) => {
   const map = { 1: 'Jarayonda', 20: 'Yetkazib berildi', 5: 'Bekor qilindi' }
@@ -515,7 +649,7 @@ const getDealColorClass = (name) => {
   if (n.includes('шоурум')) return 'bg-green-50 border-green-200 hover:bg-green-100'
   if (n.includes('не дозвон')) return 'bg-orange-50 border-orange-200 hover:bg-orange-100'
   if (n.includes('решение')) return 'bg-red-50 border-red-200 hover:bg-red-100'
-  return 'bg-[#F3F4F6] border-[#E5E7EB] hover:bg-[#DCDCDE]'
+  return 'bg-[#EAF3F9] border-[#D0E2EF] hover:bg-[#e0edf6]'
 }
 
 const formatPrice = (p) => {
@@ -539,7 +673,7 @@ const getProductImage = (prod) => {
 const form = reactive({
   discount_id: null,
   status: 1,
-  stage_id: null, // YANGA QO'SHILDI
+  stage_id: null,
   user_id: null,
 })
 
@@ -551,7 +685,6 @@ const setDiscount = (id) => {
   isDiscountOpen.value = false
 }
 
-// Yangi Stage set funksiyasi
 const setStage = (id) => {
   form.stage_id = id
   isStageOpen.value = false
@@ -640,7 +773,7 @@ const calculatedTotal = computed(() => {
 const resetForm = () => {
   form.discount_id = null
   form.status = 1
-  form.stage_id = null // Tizim avtomatik yoki null holatda default qabul qiladi
+  form.stage_id = null
   form.user_id = null
   selectedCustomer.value = null
   selectedProducts.value = []
@@ -675,7 +808,7 @@ const viewDeal = async (deal) => {
 
     form.discount_id = d.discount_id !== undefined ? d.discount_id : null
     form.status = d.status !== undefined ? Number(d.status) : 1
-    form.stage_id = d.stage_id !== undefined ? Number(d.stage_id) : null // Tahrirlashda bosqichni yuklash
+    form.stage_id = d.stage_id !== undefined ? Number(d.stage_id) : null
     form.user_id = d.user_id !== undefined ? d.user_id : null
 
     if (d.products) {
@@ -711,7 +844,7 @@ const submitData = async () => {
     discount_id: form.discount_id,
     price: calculatedTotal.value,
     status: form.status,
-    stage_id: form.stage_id, // YANGA QO'SHILDI
+    stage_id: form.stage_id,
     user_id: form.user_id ? form.user_id : sessionUserId
   }
 
@@ -791,5 +924,16 @@ const setUser = (id) => {
 .hide-scrollbar{
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Kanban ustunidagi bo'sh joyni kattaroq qilish (drag qilish oson bo'lishi uchun) */
+.empty-placeholder {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #e2e8f0;
+  border-radius: 0.75rem;
+  margin-top: 0.5rem;
 }
 </style>
