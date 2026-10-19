@@ -44,7 +44,7 @@
         title="Вы действительно хотите удалить это изображения?"
         @cancel="isFileDeleting = false"
         @confirm="deleteFile"
-        class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 translate-y-1/2 md:!top-10 md:!left-[105%] !right-auto z-[70]"
+        class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-10 md:!left-[105%] !right-auto z-[70]"
         />
 
       </div>
@@ -311,7 +311,7 @@ const form = reactive({
   id: null,
   name: '',
   username: '',
-  phone: '',
+  phone: '+998',
   password: '',
   status: 1,
   role_id: null,
