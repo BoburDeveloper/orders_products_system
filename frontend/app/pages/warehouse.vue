@@ -29,6 +29,26 @@
         class="fixed inset-0 bg-[#222222]/80 z-40 transition-opacity"
     ></div>
 
+    <!-- ================= YANGI CHEGIRMA YARATISH KICHIK MODALI ================= -->
+    <div v-if="isDiscountCreateModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity" @click="isDiscountCreateModalOpen = false"></div>
+      <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 z-10 border border-gray-100" @click.stop>
+        <div class="flex items-center justify-between pb-3 mb-5 border-b border-gray-200">
+          <h3 class="text-base font-bold text-[#1A3458]">Создание новой скидки</h3>
+          <button type="button" @click="isDiscountCreateModalOpen = false" class="text-gray-400 hover:text-red-500 transition-colors p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <DiscountForm
+            :activeId="null"
+            :initialName="discountSearchQuery"
+            @saved="onNewDiscountCreated"
+        />
+      </div>
+    </div>
+    <!-- ========================================================================= -->
+
     <!-- ================= MAHSULOT QO'SHISH VA TAHRIRLASH MODALI ================= -->
     <div v-if="isProductModalOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
       <div class="absolute inset-0 bg-[#222222]/80 transition-opacity cursor-pointer" @click="closeProductModal"></div>
@@ -200,7 +220,7 @@
               </div>
             </div>
 
-            <!-- 5-qator: Narx va Chegirma -->
+            <!-- 5-qator: Narx va Chegirma (SELECT2 SEARCH BILAN) -->
             <div>
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Narxi / Сумма</label>
               <div class="relative">
@@ -211,18 +231,54 @@
             <div :class="['relative', openDropdown === 'discount' ? 'z-50' : 'z-10']">
               <label class="block text-[13px] font-medium text-gray-900 mb-2">Chegirma turi / Тип скидки</label>
               <div class="relative">
-                <div @click="openDropdown = openDropdown === 'discount' ? null : 'discount'" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                <div @click="toggleDiscountDropdown" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
                   <span class="font-medium tracking-wide truncate pr-2">
-                    {{ typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.name_uz || typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.id || 'Tanlang... (Default: 1)' }}
+                    {{ typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.name_uz || typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.name_ru || typeDiscounts?.find(t => t.id === editForm.type_discount_id)?.id || 'Tanlang... (Default: 1)' }}
                   </span>
                   <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'discount' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
-                <div v-if="openDropdown === 'discount'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto">
-                  <div v-if="!typeDiscounts?.length" @click="editForm.type_discount_id = 1; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors">Tanlang... (Default: 1)</div>
-                  <div v-for="item in typeDiscounts" :key="item.id" @click="editForm.type_discount_id = item.id; openDropdown = null" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="editForm.type_discount_id === item.id ? 'bg-gray-50 font-medium' : ''">
-                    {{ item.name_uz || item.id }}
+
+                <div v-if="openDropdown === 'discount'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
+                  <!-- Qidiruv inputi (Select2 style) -->
+                  <div class="px-3 pb-2 pt-1 border-b border-gray-100">
+                    <input
+                        ref="discountSearchInput"
+                        v-model="discountSearchQuery"
+                        type="text"
+                        placeholder="Поиск скидки..."
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1A3458] text-gray-900 bg-gray-50/50"
+                        @click.stop
+                    />
+                  </div>
+
+                  <!-- Ro'yxat -->
+                  <div class="max-h-[200px] overflow-y-auto">
+                    <template v-if="filteredDiscounts.length > 0">
+                      <div
+                          v-for="item in filteredDiscounts"
+                          :key="item.id"
+                          @click="editForm.type_discount_id = item.id; openDropdown = null"
+                          class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors"
+                          :class="editForm.type_discount_id === item.id ? 'bg-gray-50 font-medium' : ''"
+                      >
+                        {{ item.name_uz || item.name_ru || item.id }}
+                      </div>
+                    </template>
+
+                    <!-- Topilmasa: Not found + Sozdat knopkasi -->
+                    <div v-else class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
+                      <span class="truncate">Не найдено "{{ discountSearchQuery }}"</span>
+                      <button
+                          type="button"
+                          @click.stop="openDiscountCreateModal"
+                          class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
+                      >
+                        + Создать
+                      </button>
+                    </div>
                   </div>
                 </div>
+
                 <div v-if="openDropdown === 'discount'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
               </div>
             </div>
@@ -369,7 +425,8 @@
 
 <script setup>
 definePageMeta({ middleware: 'auth' })
-import { ref } from 'vue'
+import { ref, computed, nextTick } from 'vue'
+import DiscountForm from '~/components/DiscountForm.vue'
 
 let pathSm = 'storage/images/sm';
 
@@ -382,6 +439,11 @@ const csrfToken = useCookie('XSRF-TOKEN').value
 
 // Dropdownlarni boshqarish uchun
 const openDropdown = ref(null)
+
+// ================= DISCOUNT SEARCH & CREATE MODAL STATES =================
+const discountSearchQuery = ref('')
+const discountSearchInput = ref(null)
+const isDiscountCreateModalOpen = ref(false)
 
 // ================= FETCH LOGIC =================
 const fetchConfig = {
@@ -399,9 +461,50 @@ const { data: categories } = await useFetch(`${baseUrl}/api/settings/list/catego
 const { data: firms } = await useFetch(`${baseUrl}/api/settings/list/firms/1?sort_column=id&sort_type=desc`, fetchConfig)
 const { data: typeCurrencies } = await useFetch(`${baseUrl}/api/settings/list/currencies/1?sort_column=id&sort_type=desc`, fetchConfig)
 const { data: typeProducts } = await useFetch(`${baseUrl}/api/settings/list/types_products/1?sort_column=id&sort_type=desc`, fetchConfig)
-const { data: typeDiscounts } = await useFetch(`${baseUrl}/api/settings/list/discounts/1?sort_column=id&sort_type=desc`, fetchConfig)
+const { data: typeDiscounts, refresh: refreshDiscounts } = await useFetch(`${baseUrl}/api/settings/list/discounts/1?sort_column=id&sort_type=desc`, fetchConfig)
 const { data: typeDeliveries } = await useFetch(`${baseUrl}/api/settings/list/types_delivery/1?sort_column=id&sort_type=desc`, fetchConfig)
 const { data: typePayments } = await useFetch(`${baseUrl}/api/settings/list/types_payment/1?sort_column=id&sort_type=desc`, fetchConfig)
+
+// Chegirmalarni qidiruv bo'yicha filtrlash
+const filteredDiscounts = computed(() => {
+  const list = typeDiscounts.value || []
+  if (!discountSearchQuery.value.trim()) return list
+  const q = discountSearchQuery.value.toLowerCase()
+  return list.filter(item =>
+      (item.name_uz && item.name_uz.toLowerCase().includes(q)) ||
+      (item.name_ru && item.name_ru.toLowerCase().includes(q))
+  )
+})
+
+const toggleDiscountDropdown = async () => {
+  if (openDropdown.value === 'discount') {
+    openDropdown.value = null
+  } else {
+    openDropdown.value = 'discount'
+    discountSearchQuery.value = ''
+    await nextTick()
+    discountSearchInput.value?.focus()
+  }
+}
+
+const openDiscountCreateModal = () => {
+  openDropdown.value = null
+  isDiscountCreateModalOpen.value = true
+}
+
+const onNewDiscountCreated = async (newDiscountData) => {
+  isDiscountCreateModalOpen.value = false
+  await refreshDiscounts()
+
+  // Yangi qo'shilgan chegirmani avtomatik ravishda selected qilish
+  if (newDiscountData && newDiscountData.id) {
+    editForm.value.type_discount_id = newDiscountData.id
+  } else if (typeDiscounts.value && typeDiscounts.value.length > 0) {
+    // Ro'yxat id desc bo'yicha kelgani uchun eng birinchisi yangi qo'shilgani bo'ladi
+    editForm.value.type_discount_id = typeDiscounts.value[0].id
+  }
+  discountSearchQuery.value = ''
+}
 
 // ================= DELETE LOGIC =================
 const deletingProductId = ref(null)

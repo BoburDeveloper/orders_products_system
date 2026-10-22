@@ -240,6 +240,14 @@ class SettingsController extends Controller
             $sort_type = $request->input('sort_type');
         }
 
+        if($request->input('search')) {
+            $search = $request->input('search');
+            $search_bindings = $DBHelperService->request_to_binding($search, ['table_prefix'=>$table_prefix, 'is_search'=>true]);
+
+            $rbindings['sql_columns'] .= $search_bindings['sql_columns'];
+            $rbindings['bindings'] = array_merge($rbindings['bindings'], $search_bindings['bindings']);
+        }
+
         $limit = MIN_LIMIT;
         $offset = ($page_num-1) * $limit;
 
@@ -279,6 +287,7 @@ class SettingsController extends Controller
         $sql = $DBHelperService->selct_join_not($params_sql);
 
         array_push($rbindings['bindings'], $limit, $offset);
+
         $stmt = $pdo->prepare($sql);
 
         $stmt->execute($rbindings['bindings']);

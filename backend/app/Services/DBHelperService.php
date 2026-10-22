@@ -2,6 +2,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -127,8 +128,28 @@ class DBHelperService {
     public function request_to_binding($conditon, $params=null) {
         $sql_columns = '';
         $bindings = [];
+        $is_search = $params['is_search'] ?? null;
+        $i = 0;
+        $ccount = count($conditon);
         foreach ($conditon as $key => $value) {
-            $sql_columns .= ' and '.$params['table_prefix'].$key.' = ?';
+            $i++;
+            if($is_search) {
+                $or_operator = 'or';
+                if($i===1) {
+                    $sql_columns .= ' and (';
+                    $or_operator = '';
+                }
+
+                $value = '%'.mb_strtolower($value, 'UTF-8').'%';
+                $sql_columns .= " {$or_operator} lower(".$params['table_prefix'].$key.") LIKE ? ";
+
+                if($i===$ccount) {
+                    $sql_columns .= ' )';
+                }
+            } else {
+                $sql_columns .= ' and '.$params['table_prefix'].$key.' = ?';
+            }
+
             array_push($bindings, $value);
         }
         return [

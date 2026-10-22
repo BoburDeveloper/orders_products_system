@@ -10,6 +10,46 @@
       </Teleport>
     </ClientOnly>
 
+    <!-- ================= YANGI MIJOZ YARATISH KICHIK MODALI ================= -->
+    <div v-if="isCustomerCreateModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity" @click="isCustomerCreateModalOpen = false"></div>
+      <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 z-10 border border-gray-100" @click.stop>
+        <div class="flex items-center justify-between pb-3 mb-5 border-b border-gray-200">
+          <h3 class="text-base font-bold text-[#1A3458]">Создание нового клиента (Mijoz)</h3>
+          <button type="button" @click="isCustomerCreateModalOpen = false" class="text-gray-400 hover:text-red-500 transition-colors p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <CustomerForm
+            :activeId="null"
+            :initialQuery="customerQuery"
+            @saved="onNewCustomerCreated"
+        />
+      </div>
+    </div>
+
+    <!-- ================= YANGI CHEGIRMA YARATISH KICHIK MODALI ================= -->
+    <div v-if="isDiscountCreateModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity" @click="isDiscountCreateModalOpen = false"></div>
+      <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6 z-10 border border-gray-100" @click.stop>
+        <div class="flex items-center justify-between pb-3 mb-5 border-b border-gray-200">
+          <h3 class="text-base font-bold text-[#1A3458]">Создание новой скидки</h3>
+          <button type="button" @click="isDiscountCreateModalOpen = false" class="text-gray-400 hover:text-red-500 transition-colors p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <DiscountForm
+            :activeId="null"
+            :initialName="discountSearchQuery"
+            @saved="onNewDiscountCreated"
+        />
+      </div>
+    </div>
+
+    <!-- ====================================================================== -->
+
     <!-- UPDATE LOADER (3 ta nuqta) -->
     <div v-if="isUpdatingDeal" class="fixed inset-0 bg-white/70 backdrop-blur-[1px] z-[100] flex items-center justify-center transition-opacity duration-300">
       <div class="flex gap-3 bg-white px-6 py-4 rounded-full shadow-lg border border-gray-100">
@@ -164,7 +204,18 @@
               </div>
 
               <div v-if="customerQuery && customerSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
-                <div v-if="customerSearchResults.length === 0 && !isCustomerSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
+                <!-- Topilmasa: Not found + Sozdat knopkasi -->
+                <div v-if="customerSearchResults.length === 0 && !isCustomerSearching" class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
+                  <span class="truncate">Не найдено "{{ customerQuery }}"</span>
+                  <button
+                      type="button"
+                      @click.stop="openCustomerCreateModal"
+                      class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
+                  >
+                    + Добавить
+                  </button>
+                </div>
+
                 <button v-for="cust in customerSearchResults" :key="cust.id" @click="selectCustomer(cust)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition text-sm flex justify-between items-center">
                   <span class="font-medium text-gray-800">{{ cust.name }}</span>
                   <span class="text-gray-500 text-xs">{{ cust.phone }}</span>
@@ -311,33 +362,65 @@
             </div>
 
             <!-- Chegirma -->
-            <div class="relative">
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Chegirma</label>
-              <div @click="isDiscountOpen = !isDiscountOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
-                <span class="font-medium tracking-wide truncate pr-2">
-                  {{
-                    form.discount_id
-                        ? (discountsResponse?.data?.find(d => d.id === form.discount_id)?.name_uz || 'Chegirma')
-                        : 'Tanlang'
-                  }}
-                </span>
-                <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isDiscountOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-              </div>
-
-              <div v-if="isDiscountOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-                <div @click="setDiscount(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang</div>
-
-                <div v-for="d in discountsResponse?.data || []" :key="d.id" @click="setDiscount(d.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === d.id ? 'bg-gray-50 font-medium' : ''">
-                  {{ d.name_uz || d.name_ru }}
-                  <span v-if="Number(d.value) > 0">
-                    ({{ d.value }}{{ d.value_type === 'percent' ? '%' : ' UZS' }})
+            <div :class="['relative', openDropdown === 'discount' ? 'z-50' : 'z-10']">
+              <label class="block text-[13px] font-medium text-gray-900 mb-2">Chegirma turi / Тип скидки</label>
+              <div class="relative">
+                <div @click="toggleDiscountDropdown" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{ discountsResponse?.data?.find(t => t.id === form.discount_id)?.name_uz || discountsResponse?.data?.find(t => t.id === form.discount_id)?.name_ru || discountsResponse?.data?.find(t => t.id === form.discount_id)?.id || 'Tanlang...' }}
                   </span>
-
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'discount' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                 </div>
-              </div>
 
-              <div v-if="isDiscountOpen" @click="isDiscountOpen = false" class="fixed inset-0 z-40"></div>
+                <div v-if="openDropdown === 'discount'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
+                  <!-- Qidiruv inputi (Select2 style) -->
+                  <div class="px-3 pb-2 pt-1 border-b border-gray-100">
+                    <input
+                        ref="discountSearchInput"
+                        v-model="discountSearchQuery"
+                        type="text"
+                        placeholder="Поиск скидки..."
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1A3458] text-gray-900 bg-gray-50/50"
+                        @click.stop
+                    />
+                  </div>
+
+                  <!-- Ro'yxat -->
+                  <div class="max-h-[200px] overflow-y-auto">
+                    <template v-if="filteredDiscounts.length > 0">
+                      <div @click="setDiscount(null)" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang...</div>
+                      <div
+                          v-for="item in filteredDiscounts"
+                          :key="item.id"
+                          @click="setDiscount(item.id)"
+                          class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
+                          :class="form.discount_id === item.id ? 'bg-gray-50 font-medium' : ''"
+                      >
+                        <span>{{ item.name_uz || item.name_ru || item.id }}</span>
+                        <span v-if="Number(item.value) > 0" class="text-xs text-gray-400">
+                          ({{ item.value }}{{ item.value_type === 'percent' ? '%' : ' UZS' }})
+                        </span>
+                      </div>
+                    </template>
+
+                    <!-- Topilmasa: Not found + Sozdat knopkasi -->
+                    <div v-else class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
+                      <span class="truncate">Не найдено "{{ discountSearchQuery }}"</span>
+                      <button
+                          type="button"
+                          @click.stop="openDiscountCreateModal"
+                          class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
+                      >
+                        + Создать
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div v-if="openDropdown === 'discount'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
+              </div>
             </div>
+
           </div>
 
           <!-- ACTION BUTTONS -->
@@ -356,7 +439,7 @@
                   v-if="isDeleting"
                   @cancel="isDeleting = false"
                   @confirm="(isHard) => confirmDelete(isHard)"
-                  class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-[90%] md:!left-[40%] !right-auto z-[70]"
+                  class="!fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !mt-[5vh] !w-[100vw] !h-[100vh] !bg-black/50 !z-[9999] !flex !items-center !justify-center"
               />
 
             </template>
@@ -374,9 +457,12 @@ definePageMeta({ middleware: 'auth' })
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import Sortable from 'sortablejs'
 import DeleteModal from '~/components/DeleteModal.vue'
+import CustomerForm from '~/components/CustomerForm.vue'
+import DiscountForm from '~/components/DiscountForm.vue'
 
 const isDeleting = ref(false)
 const isHardDelete = ref(false)
+const isCustomerCreateModalOpen = ref(false)
 
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
@@ -386,23 +472,70 @@ const page = 'deals'
 
 const isUpdatingDeal = ref(false)
 
+// Dropdownlarni boshqarish uchun
+const openDropdown = ref(null)
+
+// ================= DISCOUNT SEARCH & CREATE MODAL STATES =================
+const discountSearchQuery = ref('')
+const discountSearchInput = ref(null)
+const isDiscountCreateModalOpen = ref(false)
+
 const { data: stagesResponse, pending: stagesPending } = await useFetch(`${baseUrl}/api/settings/list/stages/1?sort_column=sort&sort_type=asc`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
 const { data: dealsResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/deals/1?sort_column=id&sort_type=desc&tjoin[0]=customers&tjoin[1]=users`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
-const { data: discountsResponse } = await useFetch(`${baseUrl}/api/settings/list/discounts/1`, {
+const { data: discountsResponse, refresh: refreshDiscounts } = await useFetch(`${baseUrl}/api/settings/list/discounts/1`, {
   server: false, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
 const { data: usersResponse } = await useFetch(`${baseUrl}/api/settings/list/users/1`, {
   server: false, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
 
+// Chegirmalarni qidiruv bo'yicha filtrlash
+const filteredDiscounts = computed(() => {
+  const list = discountsResponse.value?.data || []
+  if (!discountSearchQuery.value.trim()) return list
+  const q = discountSearchQuery.value.toLowerCase()
+  return list.filter(item =>
+      (item.name_uz && item.name_uz.toLowerCase().includes(q)) ||
+      (item.name_ru && item.name_ru.toLowerCase().includes(q))
+  )
+})
+
+
+const toggleDiscountDropdown = async () => {
+  if (openDropdown.value === 'discount') {
+    openDropdown.value = null
+  } else {
+    openDropdown.value = 'discount'
+    discountSearchQuery.value = ''
+    await nextTick()
+    discountSearchInput.value?.focus()
+  }
+}
+
+const openDiscountCreateModal = () => {
+  openDropdown.value = null
+  isDiscountCreateModalOpen.value = true
+}
+
+const onNewDiscountCreated = async (newDiscountData) => {
+  isDiscountCreateModalOpen.value = false
+  await refreshDiscounts()
+
+  if (newDiscountData && newDiscountData.id) {
+    form.discount_id = newDiscountData.id
+  } else if (discountsResponse.value?.data && discountsResponse.value.data.length > 0) {
+    form.discount_id = discountsResponse.value.data[0].id
+  }
+  discountSearchQuery.value = ''
+}
+
 const isCreating = ref(false)
 const activeId = ref(null)
 const isLoading = ref(false)
-const isDiscountOpen = ref(false)
 const isStageOpen = ref(false)
 
 // ========= STAGE_ID BO'YICHA GROUP QILISH VA HISOBLASH =========
@@ -691,11 +824,11 @@ const form = reactive({
 
 const selectedCustomer = ref(null)
 const selectedProducts = ref([])
-const deletedProductOrderIds = ref([]) // <--- Yangi: O'chirilgan productlarning order ID larini saqlaydi
+const deletedProductOrderIds = ref([])
 
 const setDiscount = (id) => {
   form.discount_id = id
-  isDiscountOpen.value = false
+  openDropdown.value = null
 }
 
 const setStage = (id) => {
@@ -722,7 +855,7 @@ const searchCustomers = () => {
   isCustomerSearching.value = true
   customerSearchTimeout = setTimeout(async () => {
     try {
-      const res = await $fetch(`${baseUrl}/api/settings/list/customers/1?search=${encodeURIComponent(customerQuery.value)}`, { credentials: 'include' })
+      const res = await $fetch(`${baseUrl}/api/settings/list/customers/1?condition[status]=1&search[name]=${encodeURIComponent(customerQuery.value)}&search[phone]=${encodeURIComponent(customerQuery.value)}`, { credentials: 'include' })
       customerSearchResults.value = res.data || []
     } catch(e) {
       customerSearchResults.value = []
@@ -734,6 +867,34 @@ const searchCustomers = () => {
 
 const selectCustomer = (cust) => {
   selectedCustomer.value = cust
+  customerQuery.value = ''
+  customerSearchResults.value = null
+}
+
+const openCustomerCreateModal = () => {
+  isCustomerCreateModalOpen.value = true
+}
+
+const onNewCustomerCreated = async (newCustData, formPayload) => {
+  isCustomerCreateModalOpen.value = false
+
+  if (newCustData && newCustData.id) {
+    selectedCustomer.value = newCustData
+  } else {
+    // Agar API create javobida yangi obyektni to'liq qaytarmasa, eng oxirgi qo'shilgan mijozni tortib olamiz
+    try {
+      const res = await $fetch(`${baseUrl}/api/settings/list/customers/1?sort_column=id&sort_type=desc`, {
+        credentials: 'include',
+        headers: { 'Accept': 'application/json' }
+      })
+      if (res?.data && res.data.length > 0) {
+        selectedCustomer.value = res.data[0]
+      }
+    } catch (e) {
+      console.error("Yangi mijozni yuklashda xatolik:", e)
+    }
+  }
+
   customerQuery.value = ''
   customerSearchResults.value = null
 }
@@ -764,7 +925,6 @@ const addProduct = (prod) => {
 }
 
 const removeProduct = (idx, prod) => {
-  // Agar prod da order_id bo'lsa (ya'ni u oldin bazadan kelgan bo'lsa), uning ID sini saqlab qo'yamiz
   if (prod.order_id) {
     deletedProductOrderIds.value.push(prod.order_id)
   }
@@ -794,7 +954,7 @@ const resetForm = () => {
   form.user_id = null
   selectedCustomer.value = null
   selectedProducts.value = []
-  deletedProductOrderIds.value = [] // <--- Form yopilganda tozalanadi
+  deletedProductOrderIds.value = []
   customerQuery.value = ''
   customerSearchResults.value = null
   productQuery.value = ''
@@ -836,7 +996,7 @@ const viewDeal = async (deal) => {
         const prod = o.product || {}
         return {
           ...prod,
-          order_id: o.id, // <--- Order jadvalidagi ID si saqlab qolinadi
+          order_id: o.id,
           main_image: o.main_image || prod.main_image || null
         }
       }).filter(Boolean)
@@ -870,7 +1030,6 @@ const submitData = async () => {
   try {
     let response;
 
-    // 1. Agar Tahrirlash (Edit) rejimida bo'lsak va o'chirilgan productlar bo'lsa, avval ularni bazadan o'chiramiz
     if (activeId.value && deletedProductOrderIds.value.length > 0) {
       for (const orderId of deletedProductOrderIds.value) {
         await $fetch(`${baseUrl}/api/settings/delete/orders/${orderId}`, {
@@ -881,7 +1040,6 @@ const submitData = async () => {
       }
     }
 
-    // 2. Asosiy so'rov (Deals ni va unga tegishli qolgan ma'lumotlarni yangilash yoki yaratish)
     if (activeId.value) {
       response = await $fetch(`${baseUrl}/api/settings/update/deals/${activeId.value}?mtable=orders`, {
         method: 'PATCH',
