@@ -85,7 +85,7 @@
         Загрузка данных...
       </div>
 
-      <!-- ================== KANBAN DOSKA (GORIZONTAL USTUNLAR) ================== -->
+      <!-- ================== KANBAN DOSKA (GORIZONTAL USTUNLAR - HAMMA DOSKA) ================== -->
       <div
           v-show="!(pending || stagesPending) && !isCreating && !activeId"
           ref="boardContainer"
@@ -175,239 +175,371 @@
         </div>
       </div>
 
-      <!-- ================== O'NG TOMON (MA'LUMOTLAR VA FORMA) ================== -->
-      <div v-if="isCreating || activeId" class="flex-1 w-full bg-white border border-gray-200 rounded-xl shadow-sm relative h-full flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white z-10 shrink-0">
-          <h2 class="text-xl font-bold text-gray-900">Ma'lumotlar <span v-if="activeId" class="text-gray-400 text-base">#{{ activeId }}</span></h2>
-          <button @click="closeForm" class="text-sm font-medium text-gray-500 hover:text-[#1A3458] transition-colors flex items-center gap-1.5 bg-gray-100 px-3 py-1.5 rounded-lg hover:bg-gray-200">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-            Orqaga / Отменить
-          </button>
+      <!-- ================== FIGMA UYGUNLASH: FORMA OCHILGANDA CHAPDA FAKAT O'SHA STAGE USTUNI, O'NGDA FORMA ================== -->
+      <div v-if="isCreating || activeId" class="flex-1 w-full h-full flex flex-col lg:flex-row gap-6 items-start overflow-hidden">
+
+        <!-- 1. CHAP TOMON: FAQAT O'SHA BITIMNING STAGE (BOSQICH) USTUNI -->
+        <div
+            v-if="activeStage"
+            class="w-[300px] xl:w-[320px] shrink-0 flex flex-col gap-4 h-full border border-[#879AAD] rounded-2xl shadow-[0_4px_12px_rgba(135,154,173,0.25)] p-3 bg-white overflow-x-hidden"
+        >
+          <!-- USTUN TEPASI -->
+          <div class="bg-[#F3F4F6] border border-gray-200 rounded-lg p-3 flex flex-col gap-3 shadow-sm shrink-0">
+            <h3 class="font-bold text-gray-800 text-sm flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 bg-gray-500 rounded-full"></span>
+              {{ activeStage.name_uz || activeStage.name_ru }}
+            </h3>
+            <div class="flex gap-2">
+              <div class="flex-1 bg-white border border-gray-200 rounded p-2 flex flex-col">
+                <span class="text-[10px] text-gray-500 uppercase">сделка:</span>
+                <span class="font-bold text-gray-900 text-sm">{{ activeStage.count }}</span>
+              </div>
+              <div class="flex-[1.5] bg-white border border-gray-200 rounded p-2 flex flex-col min-w-0">
+                <span class="text-[10px] text-gray-500 uppercase truncate">на сумму:</span>
+                <span class="font-bold text-gray-900 text-sm whitespace-nowrap">
+          {{ formatPrice(activeStage.totalSum).length > 15 ? formatPrice(activeStage.totalSum).slice(0, 15) + '...' : formatPrice(activeStage.totalSum) }}
+        </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHU STAGE'DAGI BITIMLAR -->
+          <div class="flex flex-col gap-3 overflow-y-auto px-1 pt-2 pb-4 h-full hide-scrollbar">
+            <div
+                v-for="deal in activeStage.deals"
+                :key="deal.id"
+                @click="viewDeal(deal)"
+                class="deal-card cursor-pointer transition-all mx-0.5"
+                :class="[
+            'w-full flex flex-col p-4 rounded-xl border text-left shadow-sm shrink-0',
+            activeId === deal.id ? `${ getDealColorClass(activeStage.name_ru || activeStage.name_uz, true)} shadow-md !bg-opacity-90` : '',
+            getDealColorClass(activeStage.name_ru || activeStage.name_uz)
+          ]"
+            >
+              <div class="flex items-start justify-between mb-2">
+                <span class="font-bold text-gray-900 text-base truncate pr-2 pointer-events-none">{{ deal.name || 'User' }}</span>
+                <span class="font-bold text-gray-900 text-base pointer-events-none">№{{ deal.view_id }}</span>
+              </div>
+
+              <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5 pointer-events-none">
+                <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">на сумму:</span>
+                <span class="font-bold text-gray-900 text-base whitespace-nowrap">
+         {{ formatPrice(deal.price).length > 15 ? formatPrice(deal.price).slice(0, 15) + '...' : formatPrice(deal.price) }}
+      </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-auto pointer-events-none">
+                <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ deal?.phone || 'N/A' }}</span>
+                <span class="bg-[#1A3458] text-white text-[11px] px-2.5 py-1 rounded-md font-medium">{{ getStatusLabel(deal.status) }}</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
-
-          <!-- XODIMGA BIRIKTIRISH (CUSTOM DROPDOWN) -->
-          <div class="relative">
-            <label class="block text-xs font-medium text-gray-500 mb-1.5">Xodimga biriktirish (Ixtiyoriy)</label>
-            <div @click="isUserOpen = !isUserOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
-              <span class="font-medium tracking-wide truncate pr-2">
-                {{
-                  form.user_id
-                      ? (usersResponse?.data?.find(u => u.id === form.user_id)?.name || usersResponse?.data?.find(u => u.id === form.user_id)?.email || 'Xodim')
-                      : `O'zim (${userData?.name})`
-                }}
-              </span>
-              <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isUserOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-            </div>
-
-            <div v-if="isUserOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-              <div @click="setUser(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === null ? 'bg-gray-50 font-medium' : ''">O'zim (Avtomatik)</div>
-
-              <div
-                  v-for="u in (usersResponse?.data || []).filter(u => u.id !== (userData?.id || userData?.data?.id))"
-                  :key="u.id" @click="setUser(u.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === u.id ? 'bg-gray-50 font-medium' : ''">
-                {{ u.name || u.email || ('ID: ' + u.id) }}
-              </div>
-            </div>
-
-            <div v-if="isUserOpen" @click="isUserOpen = false" class="fixed inset-0 z-40"></div>
+        <!-- 2. O'NG TOMON: MA'LUMOTLAR VA FORMA -->
+        <div class="flex-1 w-full bg-white border border-gray-200 rounded-xl shadow-sm relative h-full flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white z-10 shrink-0">
+            <h2 class="text-xl font-bold text-gray-900">Ma'lumotlar <span v-if="activeId" class="text-gray-400 text-base">#{{ activeId }}</span></h2>
+            <button @click="closeForm" class="text-sm font-medium text-gray-500 hover:text-[#1A3458] transition-colors flex items-center gap-1.5 bg-gray-100 px-3 py-1.5 rounded-lg hover:bg-gray-200">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+              Orqaga / Отменить
+            </button>
           </div>
 
-          <!-- 1. MIJOZ QIDIRUV VA MA'LUMOTI -->
-          <div class="flex flex-col gap-3 border-b border-gray-100 pb-6">
-            <div class="relative w-full" v-if="!selectedCustomer">
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Qidiruv (Mijoz ism yoki telefon raqami)</label>
-              <div class="relative">
-                <input type="text" v-model="customerQuery" @input="searchCustomers" placeholder="Mijozni qidirish..."
-                       class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
-                <svg v-if="isCustomerSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <div class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
+
+            <!-- XODIMGA BIRIKTIRISH (CUSTOM DROPDOWN) -->
+            <div class="relative">
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Xodimga biriktirish (Ixtiyoriy)</label>
+              <div @click="isUserOpen = !isUserOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
+                <span class="font-medium tracking-wide truncate pr-2">
+                  {{
+                    form.user_id
+                        ? (usersResponse?.data?.find(u => u.id === form.user_id)?.name || usersResponse?.data?.find(u => u.id === form.user_id)?.email || 'Xodim')
+                        : `O'zim (${userData?.name})`
+                  }}
+                </span>
+                <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isUserOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
               </div>
 
-              <div v-if="customerQuery && customerSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
-                <!-- Topilmasa: Not found + Sozdat knopkasi -->
-                <div v-if="customerSearchResults.length === 0 && !isCustomerSearching" class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
-                  <span class="truncate">Не найдено "{{ customerQuery }}"</span>
-                  <button
-                      type="button"
-                      @click.stop="openCustomerCreateModal"
-                      class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
-                  >
-                    + Добавить
+              <div v-if="isUserOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
+                <div @click="setUser(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === null ? 'bg-gray-50 font-medium' : ''">O'zim (Avtomatik)</div>
+
+                <div
+                    v-for="u in (usersResponse?.data || []).filter(u => u.id !== (userData?.id || userData?.data?.id))"
+                    :key="u.id" @click="setUser(u.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === u.id ? 'bg-gray-50 font-medium' : ''">
+                  {{ u.name || u.email || ('ID: ' + u.id) }}
+                </div>
+              </div>
+
+              <div v-if="isUserOpen" @click="isUserOpen = false" class="fixed inset-0 z-40"></div>
+            </div>
+
+            <!-- 1. MIJOZ QIDIRUV VA MA'LUMOTI -->
+            <div class="flex flex-col gap-3 border-b border-gray-100 pb-6">
+              <div class="relative w-full" v-if="!selectedCustomer">
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Qidiruv (Mijoz ism yoki telefon raqami)</label>
+                <div class="relative">
+                  <input type="text" v-model="customerQuery" @input="searchCustomers" placeholder="Mijozni qidirish..."
+                         class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
+                  <svg v-if="isCustomerSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                </div>
+
+                <div v-if="customerQuery && customerSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
+                  <div v-if="customerSearchResults.length === 0 && !isCustomerSearching" class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
+                    <span class="truncate">Не найдено "{{ customerQuery }}"</span>
+                    <button
+                        type="button"
+                        @click.stop="openCustomerCreateModal"
+                        class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
+                    >
+                      + Добавить
+                    </button>
+                  </div>
+
+                  <button v-for="cust in customerSearchResults" :key="cust.id" @click="selectCustomer(cust)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition text-sm flex justify-between items-center">
+                    <span class="font-medium text-gray-800">{{ cust.name }}</span>
+                    <span class="text-gray-500 text-xs">{{ cust.phone }}</span>
                   </button>
                 </div>
+              </div>
 
-                <button v-for="cust in customerSearchResults" :key="cust.id" @click="selectCustomer(cust)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition text-sm flex justify-between items-center">
-                  <span class="font-medium text-gray-800">{{ cust.name }}</span>
-                  <span class="text-gray-500 text-xs">{{ cust.phone }}</span>
-                </button>
+              <!-- Tanlangan Mijoz Ma'lumotlari -->
+              <div v-if="selectedCustomer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Ism Familiya</label>
+                  <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm flex justify-between items-center text-gray-900">
+                    <span class="font-medium">{{ selectedCustomer.name }}</span>
+                    <button @click="selectedCustomer = null" class="text-xs text-[#1A3458] hover:underline">Изменить</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Telefon raqam</label>
+                  <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
+                    <span class="font-medium">{{ selectedCustomer.phone }}</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Shahar / Manzil</label>
+                  <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
+                    <span class="font-medium">{{ selectedCustomer.address || 'Kiritilmagan' }}</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Vaqt / Время</label>
+                  <div class="w-full border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900 flex items-center overflow-hidden">
+                    <div class="px-4 py-3 border-r border-gray-200 font-medium shrink-0">
+                      {{ formattedCreatedTime.date }}
+                    </div>
+                    <div class="px-4 py-3 font-medium flex-1">
+                      {{ formattedCreatedTime.time }}
+                    </div>
+                  </div>
+                </div>
+
               </div>
             </div>
 
-            <!-- Tanlangan Mijoz Ma'lumotlari -->
-            <div v-if="selectedCustomer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Ism Familiya</label>
-                <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm flex justify-between items-center text-gray-900">
-                  <span class="font-medium">{{ selectedCustomer.name }}</span>
-                  <button @click="selectedCustomer = null" class="text-xs text-[#1A3458] hover:underline">Изменить</button>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Telefon raqam</label>
-                <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
-                  <span class="font-medium">{{ selectedCustomer.phone }}</span>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Shahar / Manzil</label>
-                <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
-                  <span class="font-medium">{{ selectedCustomer.address || 'Kiritilmagan' }}</span>
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Vaqt / Время</label>
-                <div class="w-full border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900 flex items-center overflow-hidden">
-                  <div class="px-4 py-3 border-r border-gray-200 font-medium shrink-0">
-                    {{ formattedCreatedTime.date }}
-                  </div>
-                  <div class="px-4 py-3 font-medium flex-1">
-                    {{ formattedCreatedTime.time }}
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- 2. MAHSULOT QIDIRUV VA RO'YXATI -->
-          <div class="flex flex-col gap-4 border-b border-gray-100 pb-6">
-            <div class="relative w-full">
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot qo'shish (UID, Nomi, Modeli)</label>
-              <div class="relative">
-                <input type="text" v-model="productQuery" @input="searchProducts" placeholder="Mahsulot qidirish..."
-                       class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
-                <svg v-if="isProductSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-              </div>
-
-              <div v-if="productQuery && productSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
-                <div v-if="productSearchResults.length === 0 && !isProductSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
-                <button v-for="prod in productSearchResults" :key="prod.id" @click="addProduct(prod)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition flex gap-3 items-center">
-
-                  <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-10 h-10 object-cover rounded bg-gray-100" />
-                  <div v-else class="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 text-xs">img</div>
-
-                  <div class="flex-1 min-w-0">
-                    <div class="font-medium text-gray-800 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</div>
-                    <div class="text-gray-400 text-[11px]">ID {{ prod.uid || prod.id }}</div>
-                  </div>
-                  <span class="text-[#1A3458] font-bold text-sm shrink-0">{{ formatPrice(prod.price) }}</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Tanlangan Mahsulotlar Ro'yxati -->
-            <div v-if="selectedProducts.length > 0" class="flex flex-col gap-3">
-              <div v-for="(prod, idx) in selectedProducts" :key="idx" class="w-full border border-gray-200 rounded-lg p-3 flex gap-4 items-center bg-gray-50 relative group">
-                <button @click="removeProduct(idx, prod)" class="absolute -top-2 -right-2 bg-red-100 text-red-600 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow hover:bg-red-200">✕</button>
-
-                <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-16 h-16 object-cover rounded bg-white shadow-sm shrink-0" />
-                <div v-else class="w-16 h-16 bg-white shadow-sm rounded flex items-center justify-center text-gray-400 text-xs shrink-0">img</div>
-
-                <div class="flex-1 min-w-0 flex flex-col justify-center">
-                  <div class="flex items-center gap-2">
-                    <span class="font-bold text-gray-900 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</span>
-                    <span v-if="prod.discount_percent" class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0">-{{prod.discount_percent}}%</span>
-                  </div>
-                  <span class="text-gray-400 text-[11px] mt-0.5">ID {{ prod.uid || prod.id }}</span>
-                </div>
-
-                <div class="text-right flex flex-col justify-center shrink-0">
-                  <span class="text-gray-400 text-[10px] uppercase tracking-wide">MAXSULOT NARXI</span>
-                  <span v-if="prod.old_price" class="text-gray-400 text-xs line-through">{{ formatPrice(prod.old_price) }}</span>
-                  <span class="font-bold text-gray-900 text-sm whitespace-nowrap">{{ formatPrice(prod.price) }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. HOLAT VA BOSQICH (STATUS, STAGE & TAGS INLINE) -->
-          <div class="flex flex-col gap-5 border-b border-gray-100 pb-6">
-
-            <!-- Buyurtma holati -->
-            <div>
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Buyurtma holati</label>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <button @click="(form.status = 1)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 1 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Jarayonda
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 1 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 1" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-                <button @click="(form.status = 20)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 20 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Yetkazib berildi
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 20 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 20" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-                <button @click="(form.status = 5)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 5 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
-                  Bekor qilindi
-                  <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 5 ? 'bg-[#1A3458]' : 'bg-gray-200']">
-                    <svg v-if="form.status === 5" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            <!-- Mahsulot holati (Stage) va Teg (Tag) YONMA-YON (INLINE) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-              <!-- Mahsulot holati (Stage) -->
+            <!-- 2. MAHSULOT QIDIRUV VA RO'YXATI -->
+            <div class="flex flex-col gap-4 border-b border-gray-100 pb-6">
               <div class="relative w-full">
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot holati (Bosqich)</label>
-                <div @click="isStageOpen = !isStageOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
-                  <span class="font-medium tracking-wide truncate pr-2">
-                    {{
-                      form.stage_id
-                          ? (stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_uz || stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_ru || 'Tanlang')
-                          : "Bosqichni tanlang"
-                    }}
-                  </span>
-                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isStageOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot qo'shish (UID, Nomi, Modeli)</label>
+                <div class="relative">
+                  <input type="text" v-model="productQuery" @input="searchProducts" placeholder="Mahsulot qidirish..."
+                         class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm" />
+                  <svg v-if="isProductSearching" class="animate-spin h-4 w-4 text-[#1A3458] absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 </div>
 
-                <div v-if="isStageOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-                  <div v-for="stage in stagesResponse?.data || []" :key="stage.id" @click="setStage(stage.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.stage_id === stage.id ? 'bg-gray-50 font-medium' : ''">
-                    {{ stage.name_uz || stage.name_ru }}
-                  </div>
+                <div v-if="productQuery && productSearchResults" class="absolute top-full left-0 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
+                  <div v-if="productSearchResults.length === 0 && !isProductSearching" class="p-3 text-sm text-gray-500 text-center">Ma'lumot topilmadi</div>
+                  <button v-for="prod in productSearchResults" :key="prod.id" @click="addProduct(prod)" class="w-full text-left p-3 hover:bg-gray-50 border-b border-gray-100 last:border-0 transition flex gap-3 items-center">
+
+                    <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-10 h-10 object-cover rounded bg-gray-100" />
+                    <div v-else class="w-10 h-10 bg-gray-100 rounded flex items-center justify-center text-gray-400 text-xs">img</div>
+
+                    <div class="flex-1 min-w-0">
+                      <div class="font-medium text-gray-800 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</div>
+                      <div class="text-gray-400 text-[11px]">ID {{ prod.uid || prod.id }}</div>
+                    </div>
+                    <span class="text-[#1A3458] font-bold text-sm shrink-0">{{ formatPrice(prod.price) }}</span>
+                  </button>
                 </div>
-                <div v-if="isStageOpen" @click="isStageOpen = false" class="fixed inset-0 z-40"></div>
               </div>
 
-              <!-- Teg (Tags Select2 style) -->
-              <div :class="['relative w-full', openDropdown === 'tag' ? 'z-50' : 'z-10']">
-                <label class="block text-xs font-medium text-gray-500 mb-1.5">Teg / Тег</label>
-                <div class="relative">
-                  <div @click="toggleTagDropdown" class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+              <!-- Tanlangan Mahsulotlar Ro'yxati -->
+              <div v-if="selectedProducts.length > 0" class="flex flex-col gap-3">
+                <div v-for="(prod, idx) in selectedProducts" :key="idx" class="w-full border border-gray-200 rounded-lg p-3 flex gap-4 items-center bg-gray-50 relative group">
+                  <button @click="removeProduct(idx, prod)" class="absolute -top-2 -right-2 bg-red-100 text-red-600 w-6 h-6 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow hover:bg-red-200">✕</button>
+
+                  <img v-if="getProductImage(prod)" :src="`${baseUrl}/storage/images/sm/${getProductImage(prod)}`" class="w-16 h-16 object-cover rounded bg-white shadow-sm shrink-0" />
+                  <div v-else class="w-16 h-16 bg-white shadow-sm rounded flex items-center justify-center text-gray-400 text-xs shrink-0">img</div>
+
+                  <div class="flex-1 min-w-0 flex flex-col justify-center">
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-gray-900 text-sm truncate">{{ prod.name_uz || prod.name_ru }} | Model: {{ prod.model_name_uz || prod.model_name_ru }}</span>
+                      <span v-if="prod.discount_percent" class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold shrink-0">-{{prod.discount_percent}}%</span>
+                    </div>
+                    <span class="text-gray-400 text-[11px] mt-0.5">ID {{ prod.uid || prod.id }}</span>
+                  </div>
+
+                  <div class="text-right flex flex-col justify-center shrink-0">
+                    <span class="text-gray-400 text-[10px] uppercase tracking-wide">MAXSULOT NARXI</span>
+                    <span v-if="prod.old_price" class="text-gray-400 text-xs line-through">{{ formatPrice(prod.old_price) }}</span>
+                    <span class="font-bold text-gray-900 text-sm whitespace-nowrap">{{ formatPrice(prod.price) }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. HOLAT VA BOSQICH (STATUS, STAGE & TAGS INLINE) -->
+            <div class="flex flex-col gap-5 border-b border-gray-100 pb-6">
+
+              <!-- Buyurtma holati -->
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Buyurtma holati</label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <button @click="(form.status = 1)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 1 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                    Jarayonda
+                    <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 1 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                      <svg v-if="form.status === 1" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                  </button>
+                  <button @click="(form.status = 20)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 20 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                    Yetkazib berildi
+                    <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 20 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                      <svg v-if="form.status === 20" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                  </button>
+                  <button @click="(form.status = 5)" :class="['w-full flex items-center justify-between px-4 py-2.5 border rounded-lg text-sm transition', form.status === 5 ? 'border-[#1A3458] text-[#1A3458] font-medium shadow-sm bg-blue-50/30' : 'border-gray-200 text-gray-600 hover:bg-gray-50']">
+                    Bekor qilindi
+                    <div :class="['w-4 h-4 rounded flex items-center justify-center', form.status === 5 ? 'bg-[#1A3458]' : 'bg-gray-200']">
+                      <svg v-if="form.status === 5" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mahsulot holati (Stage) va Teg (Tag) YONMA-YON (INLINE) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <!-- Mahsulot holati (Stage) -->
+                <div class="relative w-full">
+                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot holati (Bosqich)</label>
+                  <div @click="isStageOpen = !isStageOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
                     <span class="font-medium tracking-wide truncate pr-2">
                       {{
-                        form.tag_id
-                            ? (tagsResponse?.data?.find(t => t.id === form.tag_id)?.name || tagsResponse?.data?.find(t => t.id === form.tag_id)?.name_uz || tagsResponse?.data?.find(t => t.id === form.tag_id)?.name_ru || ('#' + form.tag_id))
-                            : 'Tanlang...'
+                        form.stage_id
+                            ? (stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_uz || stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_ru || 'Tanlang')
+                            : "Bosqichni tanlang"
                       }}
                     </span>
-                    <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'tag' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isStageOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
                   </div>
 
-                  <div v-if="openDropdown === 'tag'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
+                  <div v-if="isStageOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
+                    <div v-for="stage in stagesResponse?.data || []" :key="stage.id" @click="setStage(stage.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.stage_id === stage.id ? 'bg-gray-50 font-medium' : ''">
+                      {{ stage.name_uz || stage.name_ru }}
+                    </div>
+                  </div>
+                  <div v-if="isStageOpen" @click="isStageOpen = false" class="fixed inset-0 z-40"></div>
+                </div>
+
+                <!-- Teg (Tags Select2 style) -->
+                <div :class="['relative w-full', openDropdown === 'tag' ? 'z-50' : 'z-10']">
+                  <label class="block text-xs font-medium text-gray-500 mb-1.5">Teg / Тег</label>
+                  <div class="relative">
+                    <div @click="toggleTagDropdown" class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                      <span class="font-medium tracking-wide truncate pr-2">
+                        {{
+                          form.tag_id
+                              ? (tagsResponse?.data?.find(t => t.id === form.tag_id)?.name || tagsResponse?.data?.find(t => t.id === form.tag_id)?.name_uz || tagsResponse?.data?.find(t => t.id === form.tag_id)?.name_ru || ('#' + form.tag_id))
+                              : 'Tanlang...'
+                        }}
+                      </span>
+                      <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'tag' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                    </div>
+
+                    <div v-if="openDropdown === 'tag'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
+                      <!-- Qidiruv inputi (Select2 style) -->
+                      <div class="px-3 pb-2 pt-1 border-b border-gray-100">
+                        <input
+                            ref="tagSearchInput"
+                            v-model="tagSearchQuery"
+                            type="text"
+                            placeholder="Поиск тега..."
+                            class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1A3458] text-gray-900 bg-gray-50/50"
+                            @click.stop
+                        />
+                      </div>
+
+                      <!-- Ro'yxat -->
+                      <div class="max-h-[200px] overflow-y-auto">
+                        <template v-if="filteredTags.length > 0">
+                          <div @click="setTag(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.tag_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang...</div>
+                          <div
+                              v-for="item in filteredTags"
+                              :key="item.id"
+                              @click="setTag(item.id)"
+                              class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
+                              :class="form.tag_id === item.id ? 'bg-gray-50 font-medium' : ''"
+                          >
+                            <span>{{ item.name || item.name_uz || item.name_ru || item.id }}</span>
+                          </div>
+                        </template>
+
+                        <!-- Topilmasa: Not found + Sozdat knopkasi -->
+                        <div v-else class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
+                          <span class="truncate">Не найдено "{{ tagSearchQuery }}"</span>
+                          <button
+                              type="button"
+                              @click.stop="openTagCreateModal"
+                              class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
+                          >
+                            + Создать
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div v-if="openDropdown === 'tag'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- 4. TOTAL VA CHEGIRMA -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Jami Narx -->
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Narxi, so'm</label>
+                <div class="w-full px-4 py-2.5 border-2 border-[#1A3458] rounded-md text-sm text-[#1A3458] font-bold flex justify-between items-center bg-white shadow-[0_0_0_2px_rgba(26,52,88,0.1)]">
+                  <span>{{ formatPrice(calculatedTotal) }}</span>
+                  <span class="text-xs text-[#1A3458] font-medium">Готово</span>
+                </div>
+              </div>
+
+              <!-- Chegirma -->
+              <div :class="['relative', openDropdown === 'discount' ? 'z-50' : 'z-10']">
+                <label class="block text-[13px] font-medium text-gray-900 mb-2">Chegirma turi / Тип скидки</label>
+                <div class="relative">
+                  <div @click="toggleDiscountDropdown" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                    <span class="font-medium tracking-wide truncate pr-2">
+                      {{ discountsResponse?.data?.find(t => t.id === form.discount_id)?.name_uz || discountsResponse?.data?.find(t => t.id === form.discount_id)?.name_ru || discountsResponse?.data?.find(t => t.id === form.discount_id)?.id || 'Tanlang...' }}
+                    </span>
+                    <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'discount' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+
+                  <div v-if="openDropdown === 'discount'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
                     <!-- Qidiruv inputi (Select2 style) -->
                     <div class="px-3 pb-2 pt-1 border-b border-gray-100">
                       <input
-                          ref="tagSearchInput"
-                          v-model="tagSearchQuery"
+                          ref="discountSearchInput"
+                          v-model="discountSearchQuery"
                           type="text"
-                          placeholder="Поиск тега..."
+                          placeholder="Поиск скидки..."
                           class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1A3458] text-gray-900 bg-gray-50/50"
                           @click.stop
                       />
@@ -415,25 +547,28 @@
 
                     <!-- Ro'yxat -->
                     <div class="max-h-[200px] overflow-y-auto">
-                      <template v-if="filteredTags.length > 0">
-                        <div @click="setTag(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.tag_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang...</div>
+                      <template v-if="filteredDiscounts.length > 0">
+                        <div @click="setDiscount(null)" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang...</div>
                         <div
-                            v-for="item in filteredTags"
+                            v-for="item in filteredDiscounts"
                             :key="item.id"
-                            @click="setTag(item.id)"
-                            class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
-                            :class="form.tag_id === item.id ? 'bg-gray-50 font-medium' : ''"
+                            @click="setDiscount(item.id)"
+                            class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
+                            :class="form.discount_id === item.id ? 'bg-gray-50 font-medium' : ''"
                         >
-                          <span>{{ item.name || item.name_uz || item.name_ru || item.id }}</span>
+                          <span>{{ item.name_uz || item.name_ru || item.id }}</span>
+                          <span v-if="Number(item.value) > 0" class="text-xs text-gray-400">
+                            ({{ item.value }}{{ item.value_type === 'percent' ? '%' : ' UZS' }})
+                          </span>
                         </div>
                       </template>
 
                       <!-- Topilmasa: Not found + Sozdat knopkasi -->
                       <div v-else class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
-                        <span class="truncate">Не найдено "{{ tagSearchQuery }}"</span>
+                        <span class="truncate">Не найдено "{{ discountSearchQuery }}"</span>
                         <button
                             type="button"
-                            @click.stop="openTagCreateModal"
+                            @click.stop="openDiscountCreateModal"
                             class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
                         >
                           + Создать
@@ -442,122 +577,50 @@
                     </div>
                   </div>
 
-                  <div v-if="openDropdown === 'tag'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
+                  <div v-if="openDropdown === 'discount'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
                 </div>
               </div>
 
             </div>
 
-          </div>
-
-          <!-- 4. TOTAL VA CHEGIRMA -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Jami Narx -->
-            <div>
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Narxi, so'm</label>
-              <div class="w-full px-4 py-2.5 border-2 border-[#1A3458] rounded-md text-sm text-[#1A3458] font-bold flex justify-between items-center bg-white shadow-[0_0_0_2px_rgba(26,52,88,0.1)]">
-                <span>{{ formatPrice(calculatedTotal) }}</span>
-                <span class="text-xs text-[#1A3458] font-medium">Готово</span>
+            <!-- 5. IZOH (COMMENT) -->
+            <div class="grid grid-cols-1 gap-4 pt-2">
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Izoh / Комментарий</label>
+                <textarea
+                    v-model="form.comment"
+                    rows="3"
+                    placeholder="Bitim bo'yicha qo'shimcha izoh yozing..."
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm text-gray-900 resize-y"
+                ></textarea>
               </div>
             </div>
 
-            <!-- Chegirma -->
-            <div :class="['relative', openDropdown === 'discount' ? 'z-50' : 'z-10']">
-              <label class="block text-[13px] font-medium text-gray-900 mb-2">Chegirma turi / Тип скидки</label>
-              <div class="relative">
-                <div @click="toggleDiscountDropdown" class="w-full px-4 py-3 bg-[#1A3458] text-white rounded-lg text-[15px] flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
-                  <span class="font-medium tracking-wide truncate pr-2">
-                    {{ discountsResponse?.data?.find(t => t.id === form.discount_id)?.name_uz || discountsResponse?.data?.find(t => t.id === form.discount_id)?.name_ru || discountsResponse?.data?.find(t => t.id === form.discount_id)?.id || 'Tanlang...' }}
-                  </span>
-                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'discount' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-
-                <div v-if="openDropdown === 'discount'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
-                  <!-- Qidiruv inputi (Select2 style) -->
-                  <div class="px-3 pb-2 pt-1 border-b border-gray-100">
-                    <input
-                        ref="discountSearchInput"
-                        v-model="discountSearchQuery"
-                        type="text"
-                        placeholder="Поиск скидки..."
-                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1A3458] text-gray-900 bg-gray-50/50"
-                        @click.stop
-                    />
-                  </div>
-
-                  <!-- Ro'yxat -->
-                  <div class="max-h-[200px] overflow-y-auto">
-                    <template v-if="filteredDiscounts.length > 0">
-                      <div @click="setDiscount(null)" class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.discount_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang...</div>
-                      <div
-                          v-for="item in filteredDiscounts"
-                          :key="item.id"
-                          @click="setDiscount(item.id)"
-                          class="px-5 py-2.5 text-[15px] text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
-                          :class="form.discount_id === item.id ? 'bg-gray-50 font-medium' : ''"
-                      >
-                        <span>{{ item.name_uz || item.name_ru || item.id }}</span>
-                        <span v-if="Number(item.value) > 0" class="text-xs text-gray-400">
-                          ({{ item.value }}{{ item.value_type === 'percent' ? '%' : ' UZS' }})
-                        </span>
-                      </div>
-                    </template>
-
-                    <!-- Topilmasa: Not found + Sozdat knopkasi -->
-                    <div v-else class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
-                      <span class="truncate">Не найдено "{{ discountSearchQuery }}"</span>
-                      <button
-                          type="button"
-                          @click.stop="openDiscountCreateModal"
-                          class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
-                      >
-                        + Создать
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div v-if="openDropdown === 'discount'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- 5. IZOH (COMMENT) -->
-          <div class="grid grid-cols-1 gap-4 pt-2">
-            <div>
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Izoh / Комментарий</label>
-              <textarea
-                  v-model="form.comment"
-                  rows="3"
-                  placeholder="Bitim bo'yicha qo'shimcha izoh yozing..."
-                  class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm text-gray-900 resize-y"
-              ></textarea>
-            </div>
-          </div>
-          <!-- ACTION BUTTONS -->
-          <div class="pt-6 flex flex-col md:flex-row gap-3">
-            <button type="button" @click="submitData" :disabled="isLoading || !selectedCustomer || selectedProducts.length === 0" class="bg-[#1A3458] text-white px-6 py-2.5 rounded-md shadow-sm hover:bg-[#2a4165] transition font-medium flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer flex-1 md:flex-none">
-              <span>Сохранить сделку</span>
-              <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            </button>
-
-            <template v-if="!isCreating && activeId">
-              <button type="button" @click="isDeleting = true" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
-                Удалить сделку
+            <!-- ACTION BUTTONS -->
+            <div class="pt-6 flex flex-col md:flex-row gap-3">
+              <button type="button" @click="submitData" :disabled="isLoading || !selectedCustomer || selectedProducts.length === 0" class="bg-[#1A3458] text-white px-6 py-2.5 rounded-md shadow-sm hover:bg-[#2a4165] transition font-medium flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer flex-1 md:flex-none">
+                <span>Сохранить сделку</span>
+                <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
               </button>
 
-              <DeleteModal
-                  v-if="isDeleting"
-                  @cancel="isDeleting = false"
-                  @confirm="(isHard) => confirmDelete(isHard)"
-                  class="!fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !mt-[5vh] !w-[100vw] !h-[100vh] !bg-black/50 !z-[9999] !flex !items-center !justify-center"
-              />
+              <template v-if="!isCreating && activeId">
+                <button type="button" @click="isDeleting = true" :disabled="isLoading" class="bg-red-100 text-red-600 px-6 py-2.5 rounded-md shadow-sm hover:bg-red-200 transition font-medium flex items-center justify-center disabled:opacity-70 flex-1 md:flex-none">
+                  Удалить сделку
+                </button>
 
-            </template>
+                <DeleteModal
+                    v-if="isDeleting"
+                    @cancel="isDeleting = false"
+                    @confirm="(isHard) => confirmDelete(isHard)"
+                    class="!fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !mt-[5vh] !w-[100vw] !h-[100vw] !bg-black/50 !z-[9999] !flex !items-center !justify-center"
+                />
+
+              </template>
+            </div>
+
           </div>
-
         </div>
+
       </div>
 
     </div>
@@ -587,7 +650,6 @@ const isUpdatingDeal = ref(false)
 
 // Dropdownlarni boshqarish uchun
 const openDropdown = ref(null)
-
 
 //get user
 const userData = await fetchCurrentUser()
@@ -724,6 +786,15 @@ const stagesWithDeals = computed(() => {
       totalSum: totalSum
     }
   })
+})
+
+// Ochiq bo'lgan dealning stage ustunini topib beruvchi computed
+const activeStage = computed(() => {
+  if (!activeId.value) return null
+  const allDeals = dealsResponse.value?.data || []
+  const currentDeal = allDeals.find(d => d.id === activeId.value)
+  if (!currentDeal) return null
+  return stagesWithDeals.value.find(s => s.id === currentDeal.stage_id) || null
 })
 
 // ========= DRAGGABLE SCROLL MANTIG'I =========
@@ -959,13 +1030,22 @@ const getStatusLabel = (s) => {
   return map[s] || s || 'Noma\'lum'
 }
 
-const getDealColorClass = (name) => {
+const getDealColorClass = (name, hover=false) => {
   const n = (name || '').toLowerCase()
-  if (n.includes('реклама')) return 'bg-blue-50 border-blue-200 hover:bg-blue-100'
-  if (n.includes('шоурум')) return 'bg-green-50 border-green-200 hover:bg-green-100'
-  if (n.includes('не дозвон')) return 'bg-orange-50 border-orange-200 hover:bg-orange-100'
-  if (n.includes('решение')) return 'bg-red-50 border-red-200 hover:bg-red-100'
-  return 'bg-[#F3F4F6] border-[#D0E2EF] hover:bg-[#E1E1E3]'
+  if(hover) {
+    if (n.includes('реклама')) return 'border-2 border-blue-300'
+    if (n.includes('шоурум')) return 'border-2 border-green-300'
+    if (n.includes('не дозвон')) return 'border-2 border-orange-300'
+    if (n.includes('решение')) return 'border-2 border-red-300'
+    return 'border-2 border-[#bebfc0]'
+  } else {
+    if (n.includes('реклама')) return 'bg-blue-50 border-blue-200 hover:bg-blue-100'
+    if (n.includes('шоурум')) return 'bg-green-50 border-green-200 hover:bg-green-100'
+    if (n.includes('не дозвон')) return 'bg-orange-50 border-orange-200 hover:bg-orange-100'
+    if (n.includes('решение')) return 'bg-red-50 border-red-200 hover:bg-red-100'
+    return 'bg-[#F3F4F6] border-[#bebfc0] hover:bg-[#E1E1E3]'
+  }
+
 }
 
 const formatPrice = (p) => {
