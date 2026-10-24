@@ -668,7 +668,7 @@ const isTagCreateModalOpen = ref(false)
 const { data: stagesResponse, pending: stagesPending } = await useFetch(`${baseUrl}/api/settings/list/stages/1?sort_column=sort&sort_type=asc`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
-const { data: dealsResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/deals/1?sort_column=id&sort_type=desc&tjoin[0]=customers&tjoin[1]=users`, {
+const { data: dealsResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/deals/1?sort_column=id&sort_type=desc&tjoin[0]=customers&tjoin[1]=users&tjoin[2]=tags`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
 const { data: discountsResponse, refresh: refreshDiscounts } = await useFetch(`${baseUrl}/api/settings/list/discounts/1`, {

@@ -206,6 +206,18 @@ class DBHelperService {
                     $join_main_relation = "left join {$join_table_second} {$join_alias_second} on {$join_where_second}";
                 }
             }
+            if($num_tjoin==3) {
+                $join_table_second = $tjoin[2];
+
+                if($join_table_second==TAGS) {
+                    $join_column_second_second = 'id';
+                    $own_column_second_second = 'tag_id';
+                    $join_prefix_second = 'p.';
+                    $join_where_second = "{$join_prefix_second}{$join_column_second_second} = {$table_prefix}{$own_column_second_second}";
+                    $join_alias_second = 'p';
+                    $join_main_relation .= "\n left join {$join_table_second} {$join_alias_second} on {$join_where_second}";
+                }
+            }
             $table_alias = strtr($table_prefix, ['.'=>'']);
             $join_alias = strtr($join_prefix, ['.'=>'']);
             $sql = "select {$columns} from ".env('DB_PREFIX')."{$table} {$table_alias}
@@ -236,6 +248,12 @@ class DBHelperService {
             $join_table = $tjoin[1];
             if($join_table==USERS) {
                 $result = array_merge($result, ['z.name as user_name', 'z.view_id']);
+            }
+        }
+        if($num_tjoin==3) {
+            $join_table = $tjoin[2];
+            if($join_table==TAGS) {
+                $result = array_merge($result, ['p.name as tag_name']);
             }
         }
 

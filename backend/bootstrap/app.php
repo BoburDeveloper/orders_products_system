@@ -32,6 +32,7 @@ define('FILES', 'files');
 define('ORDERS', 'orders');
 define('DEALS', 'deals');
 define('CUSTOMERS', 'customers');
+define('TAGS', 'tags');
 
 //column names
 define('CREATED_TIME', 'created_time');
