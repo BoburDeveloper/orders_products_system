@@ -165,6 +165,14 @@ class SettingsController extends Controller
             abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
         }
 
+        if($table==DEALS and Gate::denies('update-deal', $model)) {
+            return response()->json([
+                'code'=>PERMISSION_DENIED_CODE,
+                'message'=>'You don\'nt have permission for this item - id:'.$id,
+                'data'=>$model,
+            ],PERMISSION_DENIED_CODE);
+        }
+
         if($request->input('mtable')) {
             $mtable = $request->input('mtable');
             $multiple = [];
@@ -201,6 +209,14 @@ class SettingsController extends Controller
             }
         } else {
             abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+
+        if($table==DEALS and Gate::denies('update-deal', $model)) {
+            return response()->json([
+                'code'=>PERMISSION_DENIED_CODE,
+                'message'=>'You don\'nt have permission for this item - id:'.$id,
+                'data'=>$model,
+            ],PERMISSION_DENIED_CODE);
         }
 
         $model->status = 0;

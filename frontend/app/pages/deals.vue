@@ -634,12 +634,34 @@
                     Удалить сделку
                   </button>
 
-                  <DeleteModal
-                      v-if="isDeleting"
-                      @cancel="isDeleting = false"
-                      @confirm="(isHard) => confirmDelete(isHard)"
-                      class="!fixed !top-1/2 !left-1/2 !-translate-x-1/2 !-translate-y-1/2 !mt-[5vh] !w-[100vw] !h-[100vw] !bg-black/50 !z-[9999] !flex !items-center !justify-center"
-                  />
+                  <!-- YANGI KODI: -->
+                  <!-- DeleteModal: -->
+                  <div v-if="isDeleting" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-[1px]">
+                    <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 z-10 border border-gray-100" @click.stop>
+                      <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-200">
+                        <h3 class="text-base font-bold text-[#1A3458]">Вы действительно хотите удалить?</h3>
+                        <button type="button" @click="isDeleting = false" class="text-gray-400 hover:text-red-500 transition-colors p-1">
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                      </div>
+
+                      <div class="mb-5">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                          <input type="checkbox" v-model="isHardDelete" class="w-4 h-4 rounded border-gray-300 text-[#1A3458] focus:ring-[#1A3458] cursor-pointer" />
+                          <span class="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">Удалить полностью</span>
+                        </label>
+                      </div>
+
+                      <div class="flex gap-3">
+                        <button type="button" @click="isDeleting = false" class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg text-sm font-medium hover:bg-gray-200 transition">
+                          Отмена
+                        </button>
+                        <button type="button" @click="confirmDelete(isHardDelete)" class="flex-1 bg-[#1A3458] text-white py-2.5 rounded-lg text-sm font-medium hover:bg-[#2a4165] transition shadow-sm">
+                          Удалить
+                        </button>
+                      </div>
+                    </div>
+                  </div>
 
                 </template>
               </div>
