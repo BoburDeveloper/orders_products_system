@@ -24,7 +24,7 @@
 
     <!-- O'CHIRISH UCHUN QORAMTIR FON -->
     <div
-        v-if="deletingProductId !== null"
+        v-if="deletingProductId !== null || deletingImageIndex !== null"
         @click="cancelDelete"
         class="fixed inset-0 bg-[#222222]/80 z-40 transition-opacity"
     ></div>
@@ -58,22 +58,53 @@
         <!-- Modal body -->
         <div class="p-6 sm:p-8 overflow-y-auto custom-scrollbar flex-1">
 
-          <!-- Rasmlar qismi -->
-          <div class="bg-[#F3F4F6] rounded-xl p-4 flex gap-4 mb-8 overflow-x-auto items-center">
+          <!-- Rasmlar qismi (overflow-x-auto olib tashlandi, kichik modal sig'ishi uchun) -->
+          <div class="bg-[#F3F4F6] rounded-xl p-4 flex flex-wrap gap-4 mb-8 items-center relative">
             <div
                 v-for="(imgObj, index) in imagePreviews"
                 :key="index"
-                class="w-[100px] h-[100px] bg-white rounded-lg border border-gray-300 overflow-hidden flex-shrink-0 relative group"
+                class="w-[100px] h-[100px] bg-white rounded-lg border border-gray-300 overflow-visible flex-shrink-0 relative group"
             >
-              <img :src="typeof imgObj === 'string' ? imgObj : `${baseUrl}/${pathSm}/${imgObj.link}`" class="w-full h-full object-cover" />
+              <img :src="typeof imgObj === 'string' ? imgObj : `${baseUrl}/${pathSm}/${imgObj.link}`" class="w-full h-full object-cover rounded-lg" />
 
               <button
                   type="button"
-                  @click="removeImage(index)"
-                  class="absolute top-1.5 right-1.5 bg-red-500/90 hover:bg-red-600 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                  @click="initiateImageDelete(index)"
+                  class="absolute top-1.5 right-1.5 bg-red-500/90 hover:bg-red-600 text-white p-1 rounded opacity-0 group-hover:opacity-100 transition-opacity z-10"
               >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
               </button>
+
+              <!-- RASMNI O'CHIRISH MODALI (absolute o'rniga to'g'ri joylashdi va z-[70] berildi) -->
+              <div
+                  v-if="deletingImageIndex === index"
+                  class="absolute top-[110%] left-0 w-[240px] bg-white rounded-xl shadow-2xl border border-gray-200 p-3 z-[70] cursor-default"
+                  @click.stop
+              >
+                <div class="flex justify-between items-start mb-2">
+                  <h4 class="text-xs font-bold text-gray-900 pr-2">Haqiqatan ham bu rasmni o'chirmoqchimisiz?</h4>
+                  <button @click="cancelDelete" class="text-gray-400 hover:text-red-500 transition-colors p-1 -mr-1 -mt-1 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                </div>
+
+                <div class="flex gap-2">
+                  <button
+                      type="button"
+                      @click="cancelDelete"
+                      class="flex-1 bg-gray-100 text-gray-700 py-1.5 rounded-lg text-xs font-medium hover:bg-gray-200 transition"
+                  >
+                    Отмена
+                  </button>
+                  <button
+                      type="button"
+                      @click="confirmDeleteImage"
+                      class="flex-1 bg-red-600 text-white py-1.5 rounded-lg text-xs font-medium hover:bg-red-700 transition shadow-sm"
+                  >
+                    Удалить
+                  </button>
+                </div>
+              </div>
             </div>
 
             <button
@@ -496,11 +527,9 @@ const onNewDiscountCreated = async (newDiscountData) => {
   isDiscountCreateModalOpen.value = false
   await refreshDiscounts()
 
-  // Yangi qo'shilgan chegirmani avtomatik ravishda selected qilish
   if (newDiscountData && newDiscountData.id) {
     editForm.value.type_discount_id = newDiscountData.id
   } else if (typeDiscounts.value && typeDiscounts.value.length > 0) {
-    // Ro'yxat id desc bo'yicha kelgani uchun eng birinchisi yangi qo'shilgani bo'ladi
     editForm.value.type_discount_id = typeDiscounts.value[0].id
   }
   discountSearchQuery.value = ''
@@ -514,7 +543,10 @@ const initiateDelete = (id) => {
   isHardDelete.value = false
   deletingProductId.value = id
 }
-const cancelDelete = () => { deletingProductId.value = null }
+const cancelDelete = () => {
+  deletingProductId.value = null
+  deletingImageIndex.value = null
+}
 const confirmDelete = async (id) => {
   try {
     const url = isHardDelete.value
@@ -535,6 +567,43 @@ const confirmDelete = async (id) => {
   } catch (error) {
     showToast("O'chirishda xatolik yuz berdi", 3000, 'orange')
   }
+}
+
+// ================= IMAGE DELETE MODAL LOGIC =================
+const deletingImageIndex = ref(null)
+
+const initiateImageDelete = (index) => {
+  deletingImageIndex.value = index
+}
+
+const confirmDeleteImage = async () => {
+  const index = deletingImageIndex.value
+  if (index === null) return
+
+  const imgObj = imagePreviews.value[index]
+
+  if (typeof imgObj === 'object' && imgObj.id) {
+    try {
+      const response = await $fetch(`${baseUrl}/api/settings/delete-file/${imgObj.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
+      })
+
+      showToast(response?.message || "Rasm muvaffaqiyatli o'chirildi!", 3000, 'green')
+      imagePreviews.value.splice(index, 1)
+    } catch (error) {
+      showToast("Rasmni o'chirishda xatolik yuz berdi", 3000, 'orange')
+    }
+  } else {
+    const localIndex = imagePreviews.value.filter(img => typeof img === 'string').indexOf(imgObj)
+    if (localIndex !== -1) {
+      selectedFiles.value.splice(localIndex, 1)
+    }
+    imagePreviews.value.splice(index, 1)
+  }
+
+  cancelDelete()
 }
 
 // ================= MODAL VA FORMA HOLATLARI =================
@@ -570,33 +639,6 @@ const handleFileSelect = (e) => {
     imagePreviews.value.push(URL.createObjectURL(file))
   })
   e.target.value = ''
-}
-
-const removeImage = async (index) => {
-  const imgObj = imagePreviews.value[index]
-
-  if (typeof imgObj === 'object' && imgObj.id) {
-    if (confirm("Haqiqatan ham bu rasmni o'chirmoqchimisiz?")) {
-      try {
-        const response = await $fetch(`${baseUrl}/api/settings/delete-file/${imgObj.id}`, {
-          method: 'DELETE',
-          credentials: 'include',
-          headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': csrfToken }
-        })
-
-        showToast(response?.message || "Rasm muvaffaqiyatli o'chirildi!", 3000, 'green')
-        imagePreviews.value.splice(index, 1)
-      } catch (error) {
-        showToast("Rasmni o'chirishda xatolik yuz berdi", 3000, 'orange')
-      }
-    }
-  } else {
-    const localIndex = imagePreviews.value.filter(img => typeof img === 'string').indexOf(imgObj)
-    if (localIndex !== -1) {
-      selectedFiles.value.splice(localIndex, 1)
-    }
-    imagePreviews.value.splice(index, 1)
-  }
 }
 
 const openAddProductModal = () => {
@@ -665,6 +707,7 @@ const closeProductModal = () => {
   isProductModalOpen.value = false
   editingProductId.value = null
   openDropdown.value = null
+  deletingImageIndex.value = null
 }
 
 const submitProductForm = async () => {

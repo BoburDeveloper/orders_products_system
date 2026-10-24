@@ -3,14 +3,14 @@ export const ROLE_MAPPING: Record<number, string> = {
     1: 'administrator', // 1-ID dagi lavozim Admin
     3: 'manager',       // 2-ID dagi lavozim Menejer
     2: 'marketing',     // 3-ID dagi lavozim Marketing
-    4: 'call-center'    // 4-ID dagi lavozim Call-center
+    5: 'call-center'    // 4-ID dagi lavozim Call-center
 }
 
 // 2. Har bir rol uchun ruxsat etilgan yo'nalishlar
 export const positionRoutes: Record<string, string[]> = {
     'administrator': ['*'],
     'manager': ['deals', 'warehouse', 'categories', 'profile'],
-    'marketing': ['website', 'profile', 'types-products', 'blocks'],
+    'marketing': ['website', 'profile', 'types-products', 'blocks   '],
     'call-center': ['deals', 'warehouse', 'categories', 'profile'],
 }
 
