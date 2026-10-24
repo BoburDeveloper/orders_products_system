@@ -1,3 +1,4 @@
+import {fetchCurrentUser} from "../composables/useUser.js";
 
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
@@ -9,19 +10,10 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
         return
     }
 
-    const { baseUrl } = useAuth()
+    const user = await fetchCurrentUser()
 
-    try {
-        await $fetch(`${baseUrl}/api/me`, {
-            method: 'GET',
-            credentials: 'include',
-            headers: {
-                'Accept': 'application/json',
-            }
-        })
-    } catch (error) {
-        // MUHIM O'ZGARISH: 401 sharti olib tashlandi.
-        // Agar /api/me so'rovi qandaydir tarzda muvaffaqiyatsiz bo'lsa, loginga qaytaramiz
+    if(!user) {
         return navigateTo('/login')
     }
+
 })

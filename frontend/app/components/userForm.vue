@@ -387,9 +387,8 @@ const loadData = async () => {
 
       if (props.isCreate) return
 
-      const targetUrl = props.userId ? `${baseUrl}/api/me/${props.userId}` : `${baseUrl}/api/me`
-      const userRes = await $fetch(targetUrl, { credentials: 'include' })
-      const userData = userRes.data
+
+      const userData = await fetchCurrentUser()
 
       form.id = userData.id
       form.name = userData.name

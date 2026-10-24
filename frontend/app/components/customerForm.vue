@@ -14,15 +14,20 @@
       </div>
 
       <div>
-        <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Telefon raqam (Phone) <span class="text-red-500">*</span></label>
+        <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Номер телефона</label>
         <div class="relative w-full">
-          <input type="text" v-model="form.phone" :readonly="!isEditing.phone" ref="phoneInput"
-                 :class="['w-full px-4 py-2.5 border rounded-md transition-colors pr-24 focus:outline-none text-sm', isEditing.phone ? 'border-[#1A3458] bg-white ring-1 ring-[#1A3458] text-gray-900' : 'border-gray-300 bg-white text-gray-700 cursor-default']" />
+          <input type="text"
+                 :value="form.phone"
+                 @input="handlePhoneInput"
+                 :readonly="!isEditing.phone"
+                 ref="phoneInput"
+                 :class="['w-full px-4 py-2.5 border rounded-md transition-colors pr-24 focus:outline-none text-sm', (isEditing.phone && !props.isCreate) ? 'border-[#1A3458] bg-white ring-1 ring-[#1A3458] text-gray-900' : (props.isCreate ? 'border-gray-300 bg-white text-gray-900' : 'border-gray-300 bg-white text-gray-700 cursor-default')]" />
           <button type="button" @click="toggleEdit('phone', phoneInput)" class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 hover:text-gray-600 transition">
             {{ isEditing.phone ? 'Сохранить' : 'Изменить' }}
           </button>
         </div>
       </div>
+
     </div>
 
     <!-- 2-qator: Address va Email -->
@@ -121,7 +126,7 @@ const sortInput = ref(null)
 const form = reactive({
   id: null,
   name: '',
-  phone: '',
+  phone: '+998',
   email: '',
   username: '',
   password: '',
@@ -162,7 +167,7 @@ const initForm = () => {
     const isPhoneQuery = /^[+\d\s()-]+$/.test(q) && q.replace(/\D/g, '').length >= 3
 
     form.name = isPhoneQuery ? '' : q
-    form.phone = isPhoneQuery ? q : ''
+    form.phone = isPhoneQuery ? q : '+998'
     form.email = ''
     form.username = ''
     form.password = '$2y$12$5BA4vyJNAN./3nU5k6xUp.6i.8C5Kw9M4TZzFpiJa.0HFKtKRA2Hi'
@@ -238,4 +243,48 @@ const submitData = async () => {
     isLoading.value = false
   }
 }
+
+const handlePhoneInput = (event) => {
+  let val = event.target.value;
+
+  // 1. Agar foydalanuvchi faqat "+" yozsa, avtomat "+998" qilib beramiz
+  if (val === '+') {
+    form.phone = '+998';
+    event.target.value = '+998';
+    return;
+  }
+
+  // 2. Agar foydalanuvchi o'chirib kelib "+99" yoki "+9" qoldirsa, to'liq tozalaymiz (yozishga xalaqit bermasligi uchun)
+  if (val === '+99' || val === '+9') {
+    form.phone = '';
+    event.target.value = '';
+    return;
+  }
+
+  // 3. Barcha probel, harf va belgilarni tozalaymiz, faqat sof raqamlarni olamiz
+  let digits = val.replace(/\D/g, '');
+
+  // Agar umuman raqam qolmasa, inputni tozalaymiz
+  if (!digits) {
+    form.phone = '';
+    event.target.value = '';
+    return;
+  }
+
+  // 4. Foydalanuvchi o'zi 998 yozsa yoki shunday nomer paste qilsa, dublikatni "yutib yuboramiz"
+  if (digits.startsWith('998')) {
+    digits = digits.substring(3);
+  }
+
+  // 5. Qolgan raqamlarni 9 ta bilan cheklaymiz (998 dan keyingi raqamlar)
+  digits = digits.substring(0, 9);
+
+  // 6. Yakuniy formatni yig'amiz
+  let finalVal = '+998' + digits;
+
+  // Vue modeli va HTML input qiymatini yangilaymiz
+  form.phone = finalVal;
+  event.target.value = finalVal;
+}
+
 </script>

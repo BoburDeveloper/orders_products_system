@@ -1,14 +1,14 @@
 <template>
   <div class="flex-1 w-full max-w-5xl flex flex-col gap-8">
 
-    <ClientOnly>
-      <Teleport to="#header-actions">
-        <button @click="openCreateForm" class="bg-[#1A3458] text-white px-4 py-1.5 rounded-md text-sm flex items-center gap-2 hover:bg-[#2a4165] transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-          Добавить блок
-        </button>
-      </Teleport>
-    </ClientOnly>
+<!--    <ClientOnly>-->
+<!--      <Teleport to="#header-actions">-->
+<!--        <button @click="openCreateForm" class="bg-[#1A3458] text-white px-4 py-1.5 rounded-md text-sm flex items-center gap-2 hover:bg-[#2a4165] transition shadow-sm">-->
+<!--          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>-->
+<!--          Добавить блок-->
+<!--        </button>-->
+<!--      </Teleport>-->
+<!--    </ClientOnly>-->
 
     <div>
       <h2 class="text-lg font-bold text-gray-900 mb-3">#Блоки</h2>
@@ -243,12 +243,16 @@ import { ref, reactive, nextTick } from 'vue'
 
 const { baseUrl } = useAuth()
 const { showToast } = useToast()
+
+const route = useRoute()
+const currentId = route.params.id
+
 const csrfToken = useCookie('XSRF-TOKEN').value
 
 const teleportTarget = ref(null)
 
 // 1. Asosiy ro'yxatni yuklash
-const { data: blocksResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/blocks/1?sort_column=id&sort_type=desc`, {
+const { data: blocksResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/blocks/1?sort_column=id&sort_type=desc&condition[id]=${currentId}`, {
   server: false,
   lazy: true,
   credentials: 'include',
@@ -262,6 +266,27 @@ const isViewLoading = ref(false)
 
 const isStatusOpen = ref(false)
 const isTypeOpen = ref(false)
+
+// 1. Sahifa birinchi marta (yoki F5 bilan) yuklanganda URL dagi ID ni o'qib, akkordeonni ochamiz
+// 1. Sahifa yuklanganda to'g'ridan-to'g'ri toggleAccordion'ni o'zini chaqiramiz
+onMounted(() => {
+  if (currentId) {
+    // tugma bosilgandek qilib soxta item yuboramiz
+    toggleAccordion({ id: Number(currentId) })
+  }
+})
+
+// 2. URL o'zgarganda ham xuddi shunday
+watch(() => route.params.id, (newId) => {
+  if (newId) {
+    if (activeId.value !== Number(newId)) {
+      toggleAccordion({ id: Number(newId) })
+    }
+  } else {
+    // URL dan ID olib tashlansa, yopamiz
+    closeForm()
+  }
+})
 
 const typeOptions = [
   { value: 'banner_1', label: 'Баннер 1' },
@@ -387,8 +412,17 @@ const toggleAccordion = async (item) => {
       isViewLoading.value = false
       Object.keys(isEditing).forEach(key => isEditing[key] = false)
 
-      await nextTick()
-      teleportTarget.value = `#edit-form-target-${item.id}`
+      // MUHIM O'ZGARISH: HTML da ro'yxat to'liq chizilib,
+      // div paydo bo'lgunicha kutib turib keyin teleport qilamiz
+      const tryTeleport = () => {
+        if (document.getElementById(`edit-form-target-${item.id}`)) {
+          teleportTarget.value = `#edit-form-target-${item.id}`
+        } else {
+          setTimeout(tryTeleport, 50) // Topolmasa, 50 millisekunddan keyin yana urinib ko'radi
+        }
+      }
+
+      tryTeleport()
     }
   }
 }

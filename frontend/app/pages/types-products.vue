@@ -1,17 +1,17 @@
 <template>
   <div class="flex-1 w-full max-w-5xl flex flex-col gap-8">
 
-    <ClientOnly>
-      <Teleport to="#header-actions">
-        <button @click="openCreateForm" class="bg-[#1A3458] text-white px-4 py-1.5 rounded-md text-sm flex items-center gap-2 hover:bg-[#2a4165] transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-          Добавить тип продукта
-        </button>
-      </Teleport>
-    </ClientOnly>
+<!--    <ClientOnly>-->
+<!--      <Teleport to="#header-actions">-->
+<!--        <button @click="openCreateForm" class="bg-[#1A3458] text-white px-4 py-1.5 rounded-md text-sm flex items-center gap-2 hover:bg-[#2a4165] transition shadow-sm">-->
+<!--          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>-->
+<!--          Добавить тип продукта-->
+<!--        </button>-->
+<!--      </Teleport>-->
+<!--    </ClientOnly>-->
 
     <div>
-      <h2 class="text-lg font-bold text-gray-900 mb-3">#Типы продуктов</h2>
+      <h2 class="text-lg font-bold text-gray-900 mb-3">#Товарный блок</h2>
 
       <div v-if="pending" class="text-gray-500 text-sm">Загрузка списка...</div>
 

@@ -98,7 +98,7 @@
           </div>
 
           <!-- SHU USTUNGA TEGISHLI BITIMLAR RO'YXATI (SORTABLE ZONE) -->
-          <div :data-stage-id="stage.id" class="deal-list-container flex flex-col gap-3 overflow-y-auto pr-1 pb-4 h-full custom-scrollbar" @wheel.stop>
+          <div :data-stage-id="stage.id" class="deal-list-container flex flex-col gap-3 overflow-y-auto pr-1 pb-4 h-full hide-scrollbar" @wheel.stop>
 
             <div v-if="stage.deals.length === 0" class="text-center text-xs text-gray-400 py-4 empty-placeholder">
               Сделок пока нет
@@ -794,7 +794,7 @@ const getDealColorClass = (name) => {
   if (n.includes('шоурум')) return 'bg-green-50 border-green-200 hover:bg-green-100'
   if (n.includes('не дозвон')) return 'bg-orange-50 border-orange-200 hover:bg-orange-100'
   if (n.includes('решение')) return 'bg-red-50 border-red-200 hover:bg-red-100'
-  return 'bg-[#EAF3F9] border-[#D0E2EF] hover:bg-[#e0edf6]'
+  return 'bg-[#F3F4F6] border-[#D0E2EF] hover:bg-[#E1E1E3]'
 }
 
 const formatPrice = (p) => {
@@ -1011,10 +1011,7 @@ const submitData = async () => {
   if (!selectedCustomer.value || selectedProducts.value.length === 0) return
   isLoading.value = true
 
-  const { data: userData } = await useFetch(`${baseUrl}/api/me`, {
-    credentials: 'include',
-    headers: { 'Accept': 'application/json' }
-  })
+  const userData = await fetchCurrentUser()
   const sessionUserId = userData.value?.data?.id || userData.value?.id
 
   const payload = {
