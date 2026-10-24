@@ -48,6 +48,25 @@
       </div>
     </div>
 
+    <!-- ================= YANGI TEG YARATISH KICHIK MODALI ================= -->
+    <div v-if="isTagCreateModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity" @click="isTagCreateModalOpen = false"></div>
+      <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-lg p-6 z-10 border border-gray-100" @click.stop>
+        <div class="flex items-center justify-between pb-3 mb-5 border-b border-gray-200">
+          <h3 class="text-base font-bold text-[#1A3458]">Создание нового тега</h3>
+          <button type="button" @click="isTagCreateModalOpen = false" class="text-gray-400 hover:text-red-500 transition-colors p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <TagForm
+            :activeId="null"
+            :initialName="tagSearchQuery"
+            @saved="onNewTagCreated"
+        />
+      </div>
+    </div>
+
     <!-- ====================================================================== -->
 
     <!-- UPDATE LOADER (3 ta nuqta) -->
@@ -118,8 +137,8 @@
                 ]"
             >
               <div class="flex items-start justify-between mb-2">
-                <span class="font-bold text-gray-900 text-base truncate pr-2 pointer-events-none">{{ deal.user_name || 'User' }}</span>
-                <span class="font-bold text-gray-900 text-base pointer-events-none">№{{ deal.id }}</span>
+                <span class="font-bold text-gray-900 text-base truncate pr-2 pointer-events-none">{{ deal.name || 'User' }}</span>
+                <span class="font-bold text-gray-900 text-base pointer-events-none">№{{ deal.view_id }}</span>
               </div>
 
               <div class="bg-white rounded-lg p-2.5 mb-3 border border-gray-100 shadow-sm flex flex-col gap-0.5 pointer-events-none">
@@ -176,7 +195,7 @@
                 {{
                   form.user_id
                       ? (usersResponse?.data?.find(u => u.id === form.user_id)?.name || usersResponse?.data?.find(u => u.id === form.user_id)?.email || 'Xodim')
-                      : "O'zim (Avtomatik)"
+                      : `O'zim (${userData?.name})`
                 }}
               </span>
               <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isUserOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
@@ -185,7 +204,9 @@
             <div v-if="isUserOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
               <div @click="setUser(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === null ? 'bg-gray-50 font-medium' : ''">O'zim (Avtomatik)</div>
 
-              <div v-for="u in usersResponse?.data || []" :key="u.id" @click="setUser(u.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === u.id ? 'bg-gray-50 font-medium' : ''">
+              <div
+                  v-for="u in (usersResponse?.data || []).filter(u => u.id !== (userData?.id || userData?.data?.id))"
+                  :key="u.id" @click="setUser(u.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.user_id === u.id ? 'bg-gray-50 font-medium' : ''">
                 {{ u.name || u.email || ('ID: ' + u.id) }}
               </div>
             </div>
@@ -238,12 +259,25 @@
                   <span class="font-medium">{{ selectedCustomer.phone }}</span>
                 </div>
               </div>
-              <div class="md:col-span-2">
+              <div>
                 <label class="block text-xs font-medium text-gray-500 mb-1.5">Shahar / Manzil</label>
                 <div class="w-full px-4 py-3 border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900">
                   <span class="font-medium">{{ selectedCustomer.address || 'Kiritilmagan' }}</span>
                 </div>
               </div>
+
+              <div>
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Vaqt / Время</label>
+                <div class="w-full border border-gray-200 rounded-md bg-gray-50 text-sm text-gray-900 flex items-center overflow-hidden">
+                  <div class="px-4 py-3 border-r border-gray-200 font-medium shrink-0">
+                    {{ formattedCreatedTime.date }}
+                  </div>
+                  <div class="px-4 py-3 font-medium flex-1">
+                    {{ formattedCreatedTime.time }}
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
 
@@ -298,7 +332,7 @@
             </div>
           </div>
 
-          <!-- 3. HOLAT VA BOSQICH (STATUS & STAGE) -->
+          <!-- 3. HOLAT VA BOSQICH (STATUS, STAGE & TAGS INLINE) -->
           <div class="flex flex-col gap-5 border-b border-gray-100 pb-6">
 
             <!-- Buyurtma holati -->
@@ -326,26 +360,92 @@
               </div>
             </div>
 
-            <!-- Mahsulot holati (Stage) -->
-            <div class="relative w-full">
-              <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot holati (Bosqich)</label>
-              <div @click="isStageOpen = !isStageOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
-                <span class="font-medium tracking-wide truncate pr-2">
-                  {{
-                    form.stage_id
-                        ? (stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_uz || stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_ru || 'Tanlang')
-                        : "Bosqichni tanlang"
-                  }}
-                </span>
-                <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isStageOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+            <!-- Mahsulot holati (Stage) va Teg (Tag) YONMA-YON (INLINE) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <!-- Mahsulot holati (Stage) -->
+              <div class="relative w-full">
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Mahsulot holati (Bosqich)</label>
+                <div @click="isStageOpen = !isStageOpen" :class="['w-full px-4 py-2.5 rounded-lg text-sm flex items-center justify-between transition-colors shadow-sm relative z-10', 'bg-[#1A3458] text-white cursor-pointer']">
+                  <span class="font-medium tracking-wide truncate pr-2">
+                    {{
+                      form.stage_id
+                          ? (stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_uz || stagesResponse?.data?.find(s => s.id === form.stage_id)?.name_ru || 'Tanlang')
+                          : "Bosqichni tanlang"
+                    }}
+                  </span>
+                  <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isStageOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+
+                <div v-if="isStageOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
+                  <div v-for="stage in stagesResponse?.data || []" :key="stage.id" @click="setStage(stage.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.stage_id === stage.id ? 'bg-gray-50 font-medium' : ''">
+                    {{ stage.name_uz || stage.name_ru }}
+                  </div>
+                </div>
+                <div v-if="isStageOpen" @click="isStageOpen = false" class="fixed inset-0 z-40"></div>
               </div>
 
-              <div v-if="isStageOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-50 max-h-60 overflow-y-auto">
-                <div v-for="stage in stagesResponse?.data || []" :key="stage.id" @click="setStage(stage.id)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.stage_id === stage.id ? 'bg-gray-50 font-medium' : ''">
-                  {{ stage.name_uz || stage.name_ru }}
+              <!-- Teg (Tags Select2 style) -->
+              <div :class="['relative w-full', openDropdown === 'tag' ? 'z-50' : 'z-10']">
+                <label class="block text-xs font-medium text-gray-500 mb-1.5">Teg / Тег</label>
+                <div class="relative">
+                  <div @click="toggleTagDropdown" class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50">
+                    <span class="font-medium tracking-wide truncate pr-2">
+                      {{
+                        form.tag_id
+                            ? (tagsResponse?.data?.find(t => t.id === form.tag_id)?.name || tagsResponse?.data?.find(t => t.id === form.tag_id)?.name_uz || tagsResponse?.data?.find(t => t.id === form.tag_id)?.name_ru || ('#' + form.tag_id))
+                            : 'Tanlang...'
+                      }}
+                    </span>
+                    <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', openDropdown === 'tag' ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                  </div>
+
+                  <div v-if="openDropdown === 'tag'" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60]">
+                    <!-- Qidiruv inputi (Select2 style) -->
+                    <div class="px-3 pb-2 pt-1 border-b border-gray-100">
+                      <input
+                          ref="tagSearchInput"
+                          v-model="tagSearchQuery"
+                          type="text"
+                          placeholder="Поиск тега..."
+                          class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-[#1A3458] text-gray-900 bg-gray-50/50"
+                          @click.stop
+                      />
+                    </div>
+
+                    <!-- Ro'yxat -->
+                    <div class="max-h-[200px] overflow-y-auto">
+                      <template v-if="filteredTags.length > 0">
+                        <div @click="setTag(null)" class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors" :class="form.tag_id === null ? 'bg-gray-50 font-medium' : ''">Tanlang...</div>
+                        <div
+                            v-for="item in filteredTags"
+                            :key="item.id"
+                            @click="setTag(item.id)"
+                            class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
+                            :class="form.tag_id === item.id ? 'bg-gray-50 font-medium' : ''"
+                        >
+                          <span>{{ item.name || item.name_uz || item.name_ru || item.id }}</span>
+                        </div>
+                      </template>
+
+                      <!-- Topilmasa: Not found + Sozdat knopkasi -->
+                      <div v-else class="px-4 py-3 text-sm text-gray-500 flex items-center justify-between gap-2">
+                        <span class="truncate">Не найдено "{{ tagSearchQuery }}"</span>
+                        <button
+                            type="button"
+                            @click.stop="openTagCreateModal"
+                            class="bg-[#1A3458] text-white text-xs px-3 py-1.5 rounded-md hover:bg-[#2a4165] transition shrink-0 font-medium shadow-sm"
+                        >
+                          + Создать
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div v-if="openDropdown === 'tag'" @click="openDropdown = null" class="fixed inset-0 z-40"></div>
                 </div>
               </div>
-              <div v-if="isStageOpen" @click="isStageOpen = false" class="fixed inset-0 z-40"></div>
+
             </div>
 
           </div>
@@ -423,6 +523,18 @@
 
           </div>
 
+          <!-- 5. IZOH (COMMENT) -->
+          <div class="grid grid-cols-1 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-medium text-gray-500 mb-1.5">Izoh / Комментарий</label>
+              <textarea
+                  v-model="form.comment"
+                  rows="3"
+                  placeholder="Bitim bo'yicha qo'shimcha izoh yozing..."
+                  class="w-full px-4 py-2.5 border border-gray-300 rounded-md focus:outline-none focus:border-[#1A3458] text-sm text-gray-900 resize-y"
+              ></textarea>
+            </div>
+          </div>
           <!-- ACTION BUTTONS -->
           <div class="pt-6 flex flex-col md:flex-row gap-3">
             <button type="button" @click="submitData" :disabled="isLoading || !selectedCustomer || selectedProducts.length === 0" class="bg-[#1A3458] text-white px-6 py-2.5 rounded-md shadow-sm hover:bg-[#2a4165] transition font-medium flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer flex-1 md:flex-none">
@@ -459,6 +571,7 @@ import Sortable from 'sortablejs'
 import DeleteModal from '~/components/DeleteModal.vue'
 import CustomerForm from '~/components/CustomerForm.vue'
 import DiscountForm from '~/components/DiscountForm.vue'
+import TagForm from '~/components/TagForm.vue'
 
 const isDeleting = ref(false)
 const isHardDelete = ref(false)
@@ -475,10 +588,20 @@ const isUpdatingDeal = ref(false)
 // Dropdownlarni boshqarish uchun
 const openDropdown = ref(null)
 
+
+//get user
+const userData = await fetchCurrentUser()
+const sessionUserId = userData?.data?.id || userData?.id
+
 // ================= DISCOUNT SEARCH & CREATE MODAL STATES =================
 const discountSearchQuery = ref('')
 const discountSearchInput = ref(null)
 const isDiscountCreateModalOpen = ref(false)
+
+// ================= TAG SEARCH & CREATE MODAL STATES =================
+const tagSearchQuery = ref('')
+const tagSearchInput = ref(null)
+const isTagCreateModalOpen = ref(false)
 
 const { data: stagesResponse, pending: stagesPending } = await useFetch(`${baseUrl}/api/settings/list/stages/1?sort_column=sort&sort_type=asc`, {
   server: false, lazy: true, credentials: 'include', headers: { 'Accept': 'application/json' }
@@ -489,7 +612,15 @@ const { data: dealsResponse, pending, refresh } = await useFetch(`${baseUrl}/api
 const { data: discountsResponse, refresh: refreshDiscounts } = await useFetch(`${baseUrl}/api/settings/list/discounts/1`, {
   server: false, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
-const { data: usersResponse } = await useFetch(`${baseUrl}/api/settings/list/users/1`, {
+const { data: tagsResponse, refresh: refreshTags } = await useFetch(`${baseUrl}/api/settings/list/tags/1`, {
+  server: false, credentials: 'include', headers: { 'Accept': 'application/json' }
+})
+
+let usersUrlParam = '?condition[id]='+sessionUserId
+if(userData?.position_id == 1 && userData?.role_id == 1) {
+  usersUrlParam = '';
+}
+const { data: usersResponse } = await useFetch(`${baseUrl}/api/settings/list/users/1${usersUrlParam}`, {
   server: false, credentials: 'include', headers: { 'Accept': 'application/json' }
 })
 
@@ -504,6 +635,17 @@ const filteredDiscounts = computed(() => {
   )
 })
 
+// Teglarni qidiruv bo'yicha filtrlash
+const filteredTags = computed(() => {
+  const list = tagsResponse.value?.data || []
+  if (!tagSearchQuery.value.trim()) return list
+  const q = tagSearchQuery.value.toLowerCase()
+  return list.filter(item =>
+      (item.name && item.name.toLowerCase().includes(q)) ||
+      (item.name_uz && item.name_uz.toLowerCase().includes(q)) ||
+      (item.name_ru && item.name_ru.toLowerCase().includes(q))
+  )
+})
 
 const toggleDiscountDropdown = async () => {
   if (openDropdown.value === 'discount') {
@@ -531,6 +673,34 @@ const onNewDiscountCreated = async (newDiscountData) => {
     form.discount_id = discountsResponse.value.data[0].id
   }
   discountSearchQuery.value = ''
+}
+
+const toggleTagDropdown = async () => {
+  if (openDropdown.value === 'tag') {
+    openDropdown.value = null
+  } else {
+    openDropdown.value = 'tag'
+    tagSearchQuery.value = ''
+    await nextTick()
+    tagSearchInput.value?.focus()
+  }
+}
+
+const openTagCreateModal = () => {
+  openDropdown.value = null
+  isTagCreateModalOpen.value = true
+}
+
+const onNewTagCreated = async (newTagData) => {
+  isTagCreateModalOpen.value = false
+  await refreshTags()
+
+  if (newTagData && newTagData.id) {
+    form.tag_id = newTagData.id
+  } else if (tagsResponse.value?.data && tagsResponse.value.data.length > 0) {
+    form.tag_id = tagsResponse.value.data[0].id
+  }
+  tagSearchQuery.value = ''
 }
 
 const isCreating = ref(false)
@@ -683,7 +853,6 @@ const initSortable = () => {
       delay: 100,
       delayOnTouchOnly: true,
 
-      // Sortable.js o'zining tayyor silliq avto-scroll mexanizmi
       scroll: true,
       scrollSensitivity: 100,
       scrollSpeed: 20,
@@ -730,10 +899,12 @@ const updateDealStage = async (dealId, newStageId) => {
       customer_id: d.customer_id,
       product_ids: productIds,
       discount_id: d.discount_id !== undefined ? d.discount_id : null,
+      tag_id: d.tag_id !== undefined ? d.tag_id : null,
       price: d.price,
       status: d.status,
       user_id: d.user_id,
-      stage_id: Number(newStageId)
+      stage_id: Number(newStageId),
+      comment: d.comment,
     }
 
     const response = await $fetch(`${baseUrl}/api/settings/update/deals/${dealId}?mtable=orders`, {
@@ -798,7 +969,7 @@ const getDealColorClass = (name) => {
 }
 
 const formatPrice = (p) => {
-  return p
+  return String(p ?? 0)
 }
 
 const getProductImage = (prod) => {
@@ -817,9 +988,11 @@ const getProductImage = (prod) => {
 
 const form = reactive({
   discount_id: null,
+  tag_id: null,
   status: 1,
   stage_id: null,
   user_id: null,
+  comment: '',
 })
 
 const selectedCustomer = ref(null)
@@ -828,6 +1001,11 @@ const deletedProductOrderIds = ref([])
 
 const setDiscount = (id) => {
   form.discount_id = id
+  openDropdown.value = null
+}
+
+const setTag = (id) => {
+  form.tag_id = id
   openDropdown.value = null
 }
 
@@ -881,7 +1059,6 @@ const onNewCustomerCreated = async (newCustData, formPayload) => {
   if (newCustData && newCustData.id) {
     selectedCustomer.value = newCustData
   } else {
-    // Agar API create javobida yangi obyektni to'liq qaytarmasa, eng oxirgi qo'shilgan mijozni tortib olamiz
     try {
       const res = await $fetch(`${baseUrl}/api/settings/list/customers/1?sort_column=id&sort_type=desc`, {
         credentials: 'include',
@@ -908,7 +1085,7 @@ const searchProducts = () => {
   isProductSearching.value = true
   productSearchTimeout = setTimeout(async () => {
     try {
-      const res = await $fetch(`${baseUrl}/api/settings/list/products/1?tjoin[0]=files&search=${encodeURIComponent(productQuery.value)}`, { credentials: 'include' })
+      const res = await $fetch(`${baseUrl}/api/settings/list/products/1?tjoin[0]=files&search[name_uz]=${encodeURIComponent(productQuery.value)}&search[name_ru]=${encodeURIComponent(productQuery.value)}&search[model_name_uz]=${encodeURIComponent(productQuery.value)}&search[model_name_ru]=${encodeURIComponent(productQuery.value)}`, { credentials: 'include' })
       productSearchResults.value = res.data || []
     } catch(e) {
       productSearchResults.value = []
@@ -949,9 +1126,11 @@ const calculatedTotal = computed(() => {
 
 const resetForm = () => {
   form.discount_id = null
+  form.tag_id = null
   form.status = 1
   form.stage_id = null
   form.user_id = null
+  form.comment = ''
   selectedCustomer.value = null
   selectedProducts.value = []
   deletedProductOrderIds.value = []
@@ -985,9 +1164,11 @@ const viewDeal = async (deal) => {
     if (d.customer) selectedCustomer.value = d.customer
 
     form.discount_id = d.discount_id !== undefined ? d.discount_id : null
+    form.tag_id = d.tag_id !== undefined ? d.tag_id : null
     form.status = d.status !== undefined ? Number(d.status) : 1
     form.stage_id = d.stage_id !== undefined ? Number(d.stage_id) : null
     form.user_id = d.user_id !== undefined ? d.user_id : null
+    form.comment = d.comment || ''
 
     if (d.products) {
       selectedProducts.value = d.products
@@ -1011,17 +1192,16 @@ const submitData = async () => {
   if (!selectedCustomer.value || selectedProducts.value.length === 0) return
   isLoading.value = true
 
-  const userData = await fetchCurrentUser()
-  const sessionUserId = userData.value?.data?.id || userData.value?.id
-
   const payload = {
     customer_id: selectedCustomer.value.id,
     product_ids: selectedProducts.value.map(p => p.id),
     discount_id: form.discount_id,
+    tag_id: form.tag_id,
     price: calculatedTotal.value,
     status: form.status,
     stage_id: form.stage_id,
-    user_id: form.user_id ? form.user_id : sessionUserId
+    user_id: form.user_id ? form.user_id : sessionUserId,
+    comment: form.comment,
   }
 
   try {
@@ -1100,6 +1280,27 @@ const setUser = (id) => {
   form.user_id = id
   isUserOpen.value = false
 }
+
+const formattedCreatedTime = computed(() => {
+  const raw = form.created_time || selectedCustomer.value?.created_time || selectedCustomer.value?.created_at
+  const d = raw ? new Date(typeof raw === 'number' && raw < 10000000000 ? raw * 1000 : raw) : new Date()
+
+  if (isNaN(d.getTime())) {
+    const parts = String(raw).split(' ')
+    return { date: parts[0] || '—', time: (parts[1] || '—').slice(0, 5) }
+  }
+
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const year = d.getFullYear()
+  const hours = String(d.getHours()).padStart(2, '0')
+  const minutes = String(d.getMinutes()).padStart(2, '0')
+
+  return {
+    date: `${day}.${month}.${year}`,
+    time: `${hours}:${minutes}`
+  }
+})
 </script>
 
 <style scoped>

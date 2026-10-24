@@ -10,7 +10,7 @@ class Role extends Model
     const UPDATED_AT = UPDATED_TIME;
 
     protected $fillable = [
-      'name',
+        'name',
         'status',
         'sort',
     ];

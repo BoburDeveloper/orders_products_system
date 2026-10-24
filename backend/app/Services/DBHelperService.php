@@ -112,7 +112,7 @@ class DBHelperService {
                 elseif(in_array($value, ['status', 'sort', 'id'])) {
                     $validation[$value] = 'nullable|integer';
                 }
-                elseif(in_array($value, ['created_time', 'updated_time', 'remember_token', 'email_verified_at', 'password'])) {
+                elseif(in_array($value, ['created_time', 'updated_time', 'remember_token', 'email_verified_at', 'password', 'comment'])) {
                     $validation[$value] = 'nullable';
                 }
                 elseif (in_array($table, ['categories']) and in_array($value, ['parent_id'])) {
@@ -235,7 +235,7 @@ class DBHelperService {
         if($num_tjoin>=2) {
             $join_table = $tjoin[1];
             if($join_table==USERS) {
-                $result = array_merge($result, ['z.name as user_name']);
+                $result = array_merge($result, ['z.name as user_name', 'z.view_id']);
             }
         }
 

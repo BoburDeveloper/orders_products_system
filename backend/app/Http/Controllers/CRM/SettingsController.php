@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\DBHelperService;
 use App\Services\FileUploadService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -84,6 +85,14 @@ class SettingsController extends Controller
             }
         } else {
             abort(NOT_FOUND_CODE, 'Ushbu so\'rov bo\'yicha model topilmadi.');
+        }
+
+        if($table==DEALS and Gate::denies('update-deal', $model)) {
+            return response()->json([
+                'code'=>PERMISSION_DENIED_CODE,
+                'message'=>'You don\'nt have permission for this item - id:'.$id,
+                'data'=>$model,
+            ],PERMISSION_DENIED_CODE);
         }
 
         $columns = $DBHelperService->table_columns($table);
