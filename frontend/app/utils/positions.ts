@@ -10,7 +10,7 @@ export const ROLE_MAPPING: Record<number, string> = {
 export const positionRoutes: Record<string, string[]> = {
     'administrator': ['*'],
     'manager': ['deals', 'warehouse', 'categories', 'profile'],
-    'marketing': ['website', 'profile', 'types-products', 'blocks   '],
+    'marketing': ['website', 'profile', 'types-products', 'blocks'],
     'call-center': ['deals', 'warehouse', 'categories', 'profile'],
 }
 

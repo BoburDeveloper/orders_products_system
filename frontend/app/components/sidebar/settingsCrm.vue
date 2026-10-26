@@ -27,9 +27,6 @@
       <NuxtLink to="/currencies" v-if="hasAccess('/currencies')" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
         Валюты
       </NuxtLink>
-      <NuxtLink to="/types-products" v-if="hasAccess('/types-products')" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
-        Типы продуктов
-      </NuxtLink>
       <NuxtLink to="/types-delivery" v-if="hasAccess('/types-delivery')" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
         Типы доставки
       </NuxtLink>
@@ -38,9 +35,6 @@
       </NuxtLink>
       <NuxtLink to="/product-key-specifications" v-if="hasAccess('/product-key-specifications')" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
         Ключевые характеристики
-      </NuxtLink>
-      <NuxtLink to="/blocks" v-if="hasAccess('/blocks')" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
-        Блоки
       </NuxtLink>
       <NuxtLink to="/key-types" v-if="hasAccess('/key-types')" class="whitespace-nowrap block bg-white text-gray-800 px-4 py-3 rounded-md border border-gray-200 shadow-sm transition-colors hover:border-gray-300" active-class="!bg-[#1A3458] !text-white !border-transparent">
         Типы ключей

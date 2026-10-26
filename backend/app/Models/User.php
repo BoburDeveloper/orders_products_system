@@ -26,6 +26,7 @@ class User extends Authenticatable
         'sort',
         'view_id',
         'email',
+        'region_ids',
     ];
 
     protected $hidden = [

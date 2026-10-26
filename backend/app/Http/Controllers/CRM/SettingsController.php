@@ -35,6 +35,7 @@ class SettingsController extends Controller
 
         $request_data = $this->set_default_value('status', $request->all(), 1);
         $request_data = $this->set_default_value('sort', $request->all(), 0);
+        $request_data = $this->set_default_value('region_ids', $request->all(), null);
 
         $data = $model->create($request_data);
 
@@ -109,6 +110,8 @@ class SettingsController extends Controller
 
         $request_data = $this->set_default_value('status', $request->all(), 1);
         $request_data = $this->set_default_value('sort', $request->all(), 0);
+        $request_data = $this->set_default_value('region_ids', $request->all(), null);
+
         if($request->filled('password')) {
             $request_data['password'] = Hash::make($request->input('password'));
         }

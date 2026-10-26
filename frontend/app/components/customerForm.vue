@@ -30,8 +30,41 @@
 
     </div>
 
-    <!-- 2-qator: Address va Email -->
+    <!-- 2-qator: Region va Address -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-4">
+      <!-- Region Select (Ko'kish style) -->
+      <div :class="['relative', isRegionOpen ? 'z-50' : 'z-20']">
+        <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Hudud / Регион</label>
+        <div
+            @click="isRegionOpen = !isRegionOpen"
+            class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-10"
+        >
+          <span class="font-medium tracking-wide truncate pr-2">
+            {{
+              regionsResponse?.data?.find(r => r.id === form.region_id)?.name_uz ||
+              regionsResponse?.data?.find(r => r.id === form.region_id)?.name_ru ||
+              regionsResponse?.data?.find(r => r.id === form.region_id)?.name ||
+              'Tanlang...'
+            }}
+          </span>
+          <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isRegionOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
+        <div v-if="isRegionOpen" class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-60 overflow-y-auto">
+          <div
+              v-for="reg in regionsResponse?.data || []"
+              :key="reg.id"
+              @click="setRegion(reg.id)"
+              class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors"
+              :class="form.region_id === reg.id ? 'bg-gray-50 font-medium' : ''"
+          >
+            {{ reg.name_uz || reg.name_ru || reg.name || ('ID: ' + reg.id) }}
+          </div>
+        </div>
+        <div v-if="isRegionOpen" @click="isRegionOpen = false" class="fixed inset-0 z-0"></div>
+      </div>
+
       <div>
         <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Shahar / Manzil (Address)</label>
         <div class="relative w-full">
@@ -42,7 +75,10 @@
           </button>
         </div>
       </div>
+    </div>
 
+    <!-- 3-qator: Email, Sort va Status -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-4 pt-1">
       <div>
         <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Email (Ixtiyoriy)</label>
         <div class="relative w-full">
@@ -53,10 +89,7 @@
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- 3-qator: Sort va Status -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-4 pt-2">
       <div>
         <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Сортировка (Sort)</label>
         <div class="relative w-full">
@@ -68,7 +101,7 @@
         </div>
       </div>
 
-      <div class="relative">
+      <div :class="['relative', isStatusOpen ? 'z-50' : 'z-10']">
         <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Статус</label>
         <div
             @click="isStatusOpen = !isStatusOpen"
@@ -116,6 +149,14 @@ const page = 'customers'
 
 const isLoading = ref(false)
 const isStatusOpen = ref(false)
+const isRegionOpen = ref(false)
+
+// Hududlar ro'yxatini olish
+const { data: regionsResponse } = await useFetch(`${baseUrl}/api/settings/list/regions/1?sort_column=id&sort_type=asc`, {
+  server: false,
+  credentials: 'include',
+  headers: { 'Accept': 'application/json' }
+})
 
 const nameInput = ref(null)
 const phoneInput = ref(null)
@@ -154,7 +195,7 @@ const initForm = () => {
     form.email = props.initialData.email || ''
     form.username = props.initialData.username || ''
     form.address = props.initialData.address || ''
-    form.region_id = props.initialData.region_id || 1
+    form.region_id = props.initialData.region_id !== undefined ? Number(props.initialData.region_id) : 1
     form.district_id = props.initialData.district_id || 1
     form.platform_id = props.initialData.platform_id || 1
     form.sort = props.initialData.sort || 100
@@ -163,7 +204,6 @@ const initForm = () => {
   } else {
     form.id = null
     const q = (props.initialQuery || '').trim()
-    // Agar qidiruvda faqat raqam va + belgilari yozilgan bo'lsa telefon raqamiga, aks holda ismga tushiramiz
     const isPhoneQuery = /^[+\d\s()-]+$/.test(q) && q.replace(/\D/g, '').length >= 3
 
     form.name = isPhoneQuery ? '' : q
@@ -193,6 +233,11 @@ const toggleEdit = async (field, inputRef) => {
       inputRef?.focus()
     }
   }
+}
+
+const setRegion = (val) => {
+  form.region_id = val
+  isRegionOpen.value = false
 }
 
 const setStatus = (val) => {
@@ -244,45 +289,41 @@ const submitData = async () => {
   }
 }
 
+const handlePhoneItemInput = (event) => {
+  // logic...
+}
+
 const handlePhoneInput = (event) => {
   let val = event.target.value;
 
-  // 1. Agar foydalanuvchi faqat "+" yozsa, avtomat "+998" qilib beramiz
   if (val === '+') {
     form.phone = '+998';
     event.target.value = '+998';
     return;
   }
 
-  // 2. Agar foydalanuvchi o'chirib kelib "+99" yoki "+9" qoldirsa, to'liq tozalaymiz (yozishga xalaqit bermasligi uchun)
   if (val === '+99' || val === '+9') {
     form.phone = '';
     event.target.value = '';
     return;
   }
 
-  // 3. Barcha probel, harf va belgilarni tozalaymiz, faqat sof raqamlarni olamiz
   let digits = val.replace(/\D/g, '');
 
-  // Agar umuman raqam qolmasa, inputni tozalaymiz
   if (!digits) {
     form.phone = '';
     event.target.value = '';
     return;
   }
 
-  // 4. Foydalanuvchi o'zi 998 yozsa yoki shunday nomer paste qilsa, dublikatni "yutib yuboramiz"
   if (digits.startsWith('998')) {
     digits = digits.substring(3);
   }
 
-  // 5. Qolgan raqamlarni 9 ta bilan cheklaymiz (998 dan keyingi raqamlar)
   digits = digits.substring(0, 9);
 
-  // 6. Yakuniy formatni yig'amiz
   let finalVal = '+998' + digits;
 
-  // Vue modeli va HTML input qiymatini yangilaymiz
   form.phone = finalVal;
   event.target.value = finalVal;
 }

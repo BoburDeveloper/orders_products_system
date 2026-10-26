@@ -39,12 +39,12 @@
         </div>
 
         <DeleteModal
-        v-if="isFileDeleting"
-        :showCheckbox="false"
-        title="Вы действительно хотите удалить это изображения?"
-        @cancel="isFileDeleting = false"
-        @confirm="deleteFile"
-        class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-10 md:!left-[105%] !right-auto z-[70]"
+            v-if="isFileDeleting"
+            :showCheckbox="false"
+            title="Вы действительно хотите удалить это изображения?"
+            @cancel="isFileDeleting = false"
+            @confirm="deleteFile"
+            class="!top-1/2 !left-1/2 !right-auto !-translate-x-1/2 !-translate-y-1/2 md:!top-10 md:!left-[105%] !right-auto z-[70]"
         />
 
       </div>
@@ -123,9 +123,9 @@
                 @click="isStatusOpen = !isStatusOpen"
                 class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50"
             >
-    <span class="font-medium tracking-wide truncate pr-2">
-      {{ form.status === 1 ? 'Активен' : 'Неактивен' }}
-    </span>
+              <span class="font-medium tracking-wide truncate pr-2">
+                {{ form.status === 1 ? 'Активен' : 'Неактивен' }}
+              </span>
               <svg
                   :class="['w-4 h-4 transition-transform duration-200 shrink-0', isStatusOpen ? 'rotate-180' : '']"
                   fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -173,10 +173,9 @@
                 @click="isRoleOpen = !isRoleOpen"
                 class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50"
             >
-    <span class="font-medium tracking-wide truncate pr-2">
-      <!-- Tanlangan rolni topish yoki default matn -->
-      {{ rolesData?.find(r => r.id === form.role_id)?.name || 'Выберите роль' }}
-    </span>
+              <span class="font-medium tracking-wide truncate pr-2">
+                {{ rolesData?.find(r => r.id === form.role_id)?.name || 'Выберите роль' }}
+              </span>
               <svg
                   :class="['w-4 h-4 transition-transform duration-200 shrink-0', isRoleOpen ? 'rotate-180' : '']"
                   fill="none" stroke="currentColor" viewBox="0 0 24 24"
@@ -211,8 +210,8 @@
 
         </div>
 
-        <!-- 3-qator: Position va Email -->
-        <div class="pt-2 grid grid-cols-1 md:grid-cols-1 gap-5 md:gap-4 w-full">
+        <!-- 3-qator: Position, Region (Multiple Select) va Email -->
+        <div class="pt-2 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-4 w-full">
           <div class="w-full flex flex-col md:col-span-2">
             <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Должность (Position)</label>
             <div class="grid grid-cols-2 w-full gap-2">
@@ -225,6 +224,56 @@
               </label>
             </div>
           </div>
+
+          <!-- ================= РЕГИОНЫ (MULTIPLE SELECT) ================= -->
+          <div :class="['relative w-full', isRegionOpen ? 'z-50' : 'z-20']">
+            <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Hududlar / Регионы</label>
+            <div
+                @click="isRegionOpen = !isRegionOpen"
+                class="w-full px-4 py-2.5 bg-[#1A3458] text-white rounded-lg text-sm flex items-center justify-between cursor-pointer transition-colors hover:bg-[#2a4165] shadow-sm relative z-50"
+            >
+              <span class="font-medium tracking-wide truncate pr-2">
+                {{ selectedRegionsLabel }}
+              </span>
+              <svg :class="['w-4 h-4 transition-transform duration-200 shrink-0', isRegionOpen ? 'rotate-180' : '']" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+
+            <div
+                v-if="isRegionOpen"
+                class="absolute top-full left-0 w-full mt-2 bg-white border border-gray-100 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] py-2 z-[60] max-h-[250px] overflow-y-auto"
+            >
+              <!-- 0 => Barcha hududlar -->
+              <div
+                  @click.stop="toggleRegion(0)"
+                  class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
+                  :class="form.region_ids.includes(0) ? 'bg-gray-50 font-medium' : ''"
+              >
+                <span>Barcha hududlar</span>
+                <div :class="['w-4 h-4 rounded flex items-center justify-center border transition-colors', form.region_ids.includes(0) ? 'bg-[#1A3458] border-[#1A3458]' : 'border-gray-300 bg-white']">
+                  <svg v-if="form.region_ids.includes(0)" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+              </div>
+
+              <!-- Qolgan hududlar -->
+              <div
+                  v-for="reg in regionsData"
+                  :key="reg.id"
+                  @click.stop="toggleRegion(reg.id)"
+                  class="px-5 py-2.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer transition-colors flex items-center justify-between"
+                  :class="form.region_ids.includes(reg.id) ? 'bg-gray-50 font-medium' : ''"
+              >
+                <span class="truncate pr-2">{{ reg.name_uz || reg.name_ru || reg.name || ('ID: ' + reg.id) }}</span>
+                <div :class="['w-4 h-4 shrink-0 rounded flex items-center justify-center border transition-colors', form.region_ids.includes(reg.id) ? 'bg-[#1A3458] border-[#1A3458]' : 'border-gray-300 bg-white']">
+                  <svg v-if="form.region_ids.includes(reg.id)" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="isRegionOpen" @click="isRegionOpen = false" class="fixed inset-0 z-40"></div>
+          </div>
+
           <div class="w-full flex flex-col">
             <label class="block text-xs font-medium text-[#1A3458] mb-1.5 ml-1">Email</label>
             <div class="relative w-full">
@@ -267,7 +316,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, nextTick, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted } from 'vue'
 
 const props = defineProps({
   userId: { type: Number, default: null },
@@ -284,7 +333,7 @@ const { withLoading } = useLoading()
 const fileInput = ref(null)
 const previewUrl = ref(null)
 const isLoading = ref(false)
-const fileId = ref(null) // Added to store file ID
+const fileId = ref(null)
 
 const isEditing = reactive({
   name: props.isCreate,
@@ -306,6 +355,7 @@ const emailInput = ref(null)
 
 const rolesData = ref([])
 const positionsData = ref([])
+const regionsData = ref([])
 
 const form = reactive({
   id: null,
@@ -317,11 +367,50 @@ const form = reactive({
   role_id: null,
   position_id: null,
   platform_id: null,
+  region_ids: [0],
   sort: 10,
   email: '',
   view_id: null,
   avatar: null
 })
+
+// Tanlangan hududlar nomini tugmada ko'rsatish
+const selectedRegionsLabel = computed(() => {
+  if (!form.region_ids || form.region_ids.length === 0 || form.region_ids.includes(0)) {
+    return 'Barcha hududlar'
+  }
+  const names = form.region_ids.map(id => {
+    const r = regionsData.value?.find(reg => Number(reg.id) === Number(id))
+    return r ? (r.name_uz || r.name_ru || r.name) : null
+  }).filter(Boolean)
+
+  return names.length > 0 ? names.join(', ') : 'Barcha hududlar'
+})
+
+// Multiple select bosilganda ishlovchi mantiq
+const toggleRegion = (id) => {
+  const numId = Number(id)
+  if (numId === 0) {
+    form.region_ids = [0]
+    return
+  }
+
+  // Agar aniq viloyat tanlansa, "0" (Barcha hududlar) ni olib tashlaymiz
+  const zeroIdx = form.region_ids.indexOf(0)
+  if (zeroIdx !== -1) {
+    form.region_ids.splice(zeroIdx, 1)
+  }
+
+  const idx = form.region_ids.indexOf(numId)
+  if (idx > -1) {
+    form.region_ids.splice(idx, 1)
+    if (form.region_ids.length === 0) {
+      form.region_ids = [0]
+    }
+  } else {
+    form.region_ids.push(numId)
+  }
+}
 
 const toggleEdit = async (field, inputRef) => {
   isEditing[field] = !isEditing[field]
@@ -343,7 +432,6 @@ const handleImageUpload = (event) => {
 
 const isFileDeleting = ref(false)
 const deleteFile = async () => {
-
   try {
     isLoading.value = true;
 
@@ -377,16 +465,17 @@ const deleteFile = async () => {
 const loadData = async () => {
   await withLoading(async () => {
     try {
-      const [rolesRes, positionsRes] = await Promise.all([
+      const [rolesRes, positionsRes, regionsRes] = await Promise.all([
         $fetch(`${baseUrl}/api/settings/list/roles/1`, { credentials: 'include' }),
-        $fetch(`${baseUrl}/api/settings/list/positions/1`, { credentials: 'include' })
+        $fetch(`${baseUrl}/api/settings/list/positions/1`, { credentials: 'include' }),
+        $fetch(`${baseUrl}/api/settings/list/regions/1?sort_column=id&sort_type=asc`, { credentials: 'include' })
       ])
 
       rolesData.value = rolesRes.data
       positionsData.value = positionsRes.data
+      regionsData.value = regionsRes.data || []
 
       if (props.isCreate) return
-
 
       const userData = await fetchCurrentUser()
 
@@ -402,11 +491,23 @@ const loadData = async () => {
       form.email = userData.email || ''
       form.view_id = userData.view_id
 
+      // Bazadan string ("1,2,3") yoki array bo'lib kelgan region_ids ni o'qish
+      if (userData.region_ids !== undefined && userData.region_ids !== null && userData.region_ids !== '') {
+        if (Array.isArray(userData.region_ids)) {
+          form.region_ids = userData.region_ids.map(Number)
+        } else {
+          form.region_ids = String(userData.region_ids).split(',').map(s => Number(s.trim())).filter(n => !isNaN(n))
+        }
+        if (form.region_ids.length === 0) form.region_ids = [0]
+      } else {
+        form.region_ids = [0]
+      }
+
       if (userData.file && userData.file.link) {
         let path = `${baseUrl}/storage/images/sm/`;
         let imgPath = userData.file.link;
         previewUrl.value = imgPath.startsWith('http') ? imgPath : `${path}${imgPath.startsWith('/') ? imgPath.slice(1) : imgPath}`
-        fileId.value = userData.file.id; // Store file ID for deletion
+        fileId.value = userData.file.id;
       }
 
     } catch (error) {
@@ -428,7 +529,14 @@ const submitData = async () => {
 
   Object.keys(form).forEach(key => {
     if (key !== 'avatar' && form[key] !== null && form[key] !== '') {
-      formData.append(key, form[key])
+      if (Array.isArray(form[key])) {
+        // Array elementlarini region_ids[] sifatida yuboramiz (Laravel buni array qilib qabul qiladi)
+        form[key].forEach(val => {
+          formData.append(`${key}[]`, val)
+        })
+      } else {
+        formData.append(key, form[key])
+      }
     }
   })
 
@@ -459,21 +567,17 @@ const submitData = async () => {
   } catch (error) {
     console.error("Saqlashda xatolik:", error)
 
-    // Backend qaytargan status kodini aniqlaymiz
     const status = error.response?.status || error.statusCode
 
     if (status === 422 && error.data?.errors) {
-      // 1. Validation xatolari mavjud bo'lsa (masalan: noto'g'ri email yoki band login)
       const firstKey = Object.keys(error.data.errors)[0]
       const errorMessage = error.data.errors[firstKey][0]
       showToast(`Tekshiruvda xatolik: ${errorMessage}`, 4000, 'orange')
 
     } else if (status >= 500) {
-      // 2. Sintaksis yoki Server xatosi (500, 502 va hokazo)
       showToast("Server error: Backendda xatolik yuz berdi", 4000, 'orange')
 
     } else {
-      // 3. Boshqa har qanday xatolar
       const customMessage = error.data?.message || "Xatolik yuz berdi!"
       showToast(customMessage, 4000, 'orange')
     }
@@ -485,58 +589,51 @@ const submitData = async () => {
 // Ochilish/yopilish holatlarini kuzatish
 const isStatusOpen = ref(false)
 const isRoleOpen = ref(false)
+const isRegionOpen = ref(false)
 
 // Status tanlanganda
 const setStatus = (val) => {
-  form.status = val           // DIQQAT: .value olib tashlandi!
+  form.status = val
   isStatusOpen.value = false
 }
 
 // Role tanlanganda
 const setRole = (id) => {
-  form.role_id = id           // DIQQAT: .value olib tashlandi!
+  form.role_id = id
   isRoleOpen.value = false
 }
 
 const handlePhoneInput = (event) => {
   let val = event.target.value;
 
-  // 1. Agar foydalanuvchi faqat "+" yozsa, avtomat "+998" qilib beramiz
   if (val === '+') {
     form.phone = '+998';
     event.target.value = '+998';
     return;
   }
 
-  // 2. Agar foydalanuvchi o'chirib kelib "+99" yoki "+9" qoldirsa, to'liq tozalaymiz (yozishga xalaqit bermasligi uchun)
   if (val === '+99' || val === '+9') {
     form.phone = '';
     event.target.value = '';
     return;
   }
 
-  // 3. Barcha probel, harf va belgilarni tozalaymiz, faqat sof raqamlarni olamiz
   let digits = val.replace(/\D/g, '');
 
-  // Agar umuman raqam qolmasa, inputni tozalaymiz
   if (!digits) {
     form.phone = '';
     event.target.value = '';
     return;
   }
 
-  // 4. Foydalanuvchi o'zi 998 yozsa yoki shunday nomer paste qilsa, dublikatni "yutib yuboramiz"
   if (digits.startsWith('998')) {
     digits = digits.substring(3);
   }
 
-  // 5. Qolgan raqamlarni 9 ta bilan cheklaymiz (998 dan keyingi raqamlar)
   digits = digits.substring(0, 9);
 
-  // 6. Yakuniy formatni yig'amiz
   let finalVal = '+998' + digits;
 
-  // Vue modeli va HTML input qiymatini yangilaymiz
   form.phone = finalVal;
   event.target.value = finalVal;
 }
