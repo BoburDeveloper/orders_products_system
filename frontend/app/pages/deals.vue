@@ -1347,6 +1347,7 @@
       tag_id: form.tag_id,
       price: calculatedTotal.value,
       status: form.status,
+      sort: 0,
       stage_id: form.stage_id,
       user_id: form.user_id ? form.user_id : sessionUserId,
       comment: form.comment,
