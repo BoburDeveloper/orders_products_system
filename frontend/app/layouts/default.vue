@@ -15,7 +15,7 @@
         </div>
         <div class="pr-6 overflow-hidden">
           <div class="bg-white text-[#1A3458] text-xs font-semibold px-2 py-0.5 rounded-sm inline-block mb-1">Исполнитель*</div>
-          <div class="font-medium truncate">Mukhammadbobur</div>
+          <div class="font-medium truncate">John Doe</div>
         </div>
         <button @click="isSidebarOpen = false" class="md:hidden absolute top-4 right-4 p-1.5 text-gray-400 hover:text-white rounded-md hover:bg-white/10 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>

@@ -477,7 +477,19 @@ const loadData = async () => {
 
       if (props.isCreate) return
 
-      const userData = await fetchCurrentUser()
+      let userData = null
+
+      if (props.isProfile || !props.userId) {
+        userData = await fetchCurrentUser()
+      } else {
+        const userRes = await $fetch(`${baseUrl}/api/settings/view/users/${props.userId}`, {
+          credentials: 'include',
+          headers: { 'Accept': 'application/json' }
+        })
+        userData = userRes?.data || userRes
+      }
+
+      if (!userData) return
 
       form.id = userData.id
       form.name = userData.name
@@ -508,6 +520,9 @@ const loadData = async () => {
         let imgPath = userData.file.link;
         previewUrl.value = imgPath.startsWith('http') ? imgPath : `${path}${imgPath.startsWith('/') ? imgPath.slice(1) : imgPath}`
         fileId.value = userData.file.id;
+      } else {
+        previewUrl.value = null
+        fileId.value = null
       }
 
     } catch (error) {

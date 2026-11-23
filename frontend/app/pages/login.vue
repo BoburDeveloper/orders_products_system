@@ -52,7 +52,7 @@
         <button
             type="submit"
             :disabled="isLoading"
-            class="w-full bg-[#1A3458] text-white px-5 py-3.5 hover:bg-[#2a4165] transition rounded-lg shadow-sm font-medium mt-2 disabled:opacity-70"
+            class="w-full bg-[#327242] text-white px-5 py-3.5 hover:bg-[#2a4165] transition rounded-lg shadow-sm font-medium mt-2 disabled:opacity-70"
         >
           {{ isLoading ? 'Загрузка...' : 'Войти' }}
         </button>

@@ -6,7 +6,7 @@
         v-if="showPreloader"
         :class="[
         'fixed inset-0 z-[9999] transition-opacity duration-700 flex flex-col items-center justify-center',
-        'bg-[radial-gradient(circle,_#1c4e7d_0%,_#091b30_100%)]',
+        'bg-[radial-gradient(circle,_#327242_0%,_#112b18_100%)]',
         isFading ? 'opacity-0' : 'opacity-100'
       ]"
     >

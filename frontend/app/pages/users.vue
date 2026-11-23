@@ -49,7 +49,7 @@
             </svg>
           </button>
           <div v-if="activeUserId === user.id" class="px-5 py-6 bg-gray-50 border-t border-gray-200">
-            <UserForm :userId="user.id" />
+            <UserForm :key="user.id" :userId="user.id" />
           </div>
         </div>
 
@@ -65,8 +65,10 @@ import { ref } from 'vue'
 
 const { baseUrl } = useAuth()
 
+const page = 'users'
+
 // "refresh" orqali ma'lumotni istalgan payt qayta yuklab olishimiz mumkin
-const { data: usersResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/users/1`, {
+const { data: usersResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/${page}/1`, {
   server: false,
   lazy: true,
   credentials: 'include',
@@ -83,7 +85,7 @@ const openCreateForm = () => {
 }
 
 const toggleAccordion = (id) => {
-  isCreating.value = false // Mavjud user ochilsa yaratish formasini yopamiz
+  isCreating.value = false
   if (activeUserId.value === id) {
     activeUserId.value = null
   } else {
