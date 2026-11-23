@@ -1,4 +1,5 @@
 export default defineNuxtConfig({
+  ssr: true,
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxtjs/tailwindcss'],
@@ -18,7 +19,7 @@ export default defineNuxtConfig({
 
   // NITRO SOZLAMASI (Barcha sahifalarni avtomatik generatsiya qilish uchun)
   nitro: {
-    preset: 'static',
+    preset: 'node-server',
     prerender: {
       failOnError: false,
       crawlLinks: true, // <--- MANA BU NARSANI QO'SHING! Saytdagi barcha linklarni o'zi topib render qiladi
