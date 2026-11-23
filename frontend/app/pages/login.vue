@@ -48,6 +48,11 @@
           <b>{{ errorMessage }}</b>
         </div>
 
+        <p>Данные для теста:
+          <br/>
+          логин: demo |
+          пароль: demo2026
+        </p>
         <!-- Kirish tugmasi -->
         <button
             type="submit"
@@ -62,7 +67,7 @@
 
     <!-- Pastki yozuv -->
     <footer class="w-full text-center py-5 bg-[#d4d4d4] text-gray-800 text-sm font-medium shrink-0">
-      ©milliybiz
+      © orders.jobresume.uz 2026
     </footer>
 
   </div>
