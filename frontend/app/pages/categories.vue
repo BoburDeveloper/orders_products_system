@@ -51,6 +51,8 @@
 </template>
 
 <script setup>
+import {useCategories} from "../composables/useCategories.js";
+
 definePageMeta({ middleware: 'auth' })
 import { ref, watch } from 'vue'
 import CategoryNestedList from '~/components/CategoryNestedList.vue'
@@ -64,13 +66,7 @@ const isUpdatingOrder = ref(false)
 const treeData = ref([])
 const mainContainerRef = ref(null)
 
-const { data: categoriesResponse, pending, refresh } = await useFetch(`${baseUrl}/api/settings/list/categories/1?sort_column=sort&sort_type=asc`, {
-  server: false,
-  lazy: true,
-  credentials: 'include',
-  headers: { 'Accept': 'application/json' }
-})
-
+const { categoriesResponse, pending, refresh } = useCategories()
 const buildTree = (items) => {
   const tree = []
   const lookup = {}
